@@ -3,13 +3,13 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 function MapGL() {
-  const mapRef = useRef(null)
-  const mapContainerRef = useRef(null)
+  const mapRef = useRef<mapboxgl.Map | null>(null)
+  const mapContainerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     mapRef.current = new mapboxgl.Map({
         accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
-      container: mapContainerRef.current,
+      container: mapContainerRef.current!,
       center: [12.5, 42.00], // starting position [lng, lat]. Note that lat must be set between -90 and 90
       zoom: 6, // starting zoom
       pitch: 50,
@@ -37,7 +37,7 @@ function MapGL() {
     // ------------------------------------------------------------------------------------
 
     return () => {
-      mapRef.current.remove()
+      mapRef.current?.remove()
     }
   }, [])
 

@@ -19,31 +19,30 @@ export function CardDemo() {
 
   return (
     <Draggable bounds="parent" nodeRef={nodeRef}>
-    <Card className="w-full max-w-sm absolute top-0 left-0" ref={nodeRef}>
-      <CardHeader>
-        <CardTitle>Login to your account</CardTitle>
-        <CardDescription>
+    <Card className="w-full max-w-sm absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto" ref={nodeRef}>
+      <CardHeader className={undefined}>
+        <CardTitle className={undefined}>Login to your account</CardTitle>
+        <CardDescription className={undefined}>
           Enter your email below to login to your account
         </CardDescription>
-        <CardAction>
-          <Button variant="link">Sign Up</Button>
+        <CardAction className={undefined}>
+          <Button variant="link" className={undefined}>Sign Up</Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className={undefined}>
         <form>
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className={undefined}>Email</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-              />
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required className={undefined}              />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className={undefined}>Password</Label>
                 <a
                   href="#"
                   className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
@@ -51,7 +50,7 @@ export function CardDemo() {
                   Forgot your password?
                 </a>
               </div>
-              <Input id="password" type="password" required />
+              <Input id="password" type="password" required className={undefined} />
             </div>
           </div>
         </form>
