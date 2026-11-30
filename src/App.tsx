@@ -2,7 +2,9 @@ import './App.css'
 
 import MapGL from './components/Map'
 import { CardDemo } from './components/CardDemo'
-import ClickDemo from './components/ClickDemo'
+import GetRequestDemo from './components/GetRequestDemo'
+import { Toaster } from "@/components/ui/toast"
+import ToastDemo from './components/ToastDemo'
 
 function App() {
   return (
@@ -24,8 +26,10 @@ function App() {
       </div>
       <div id="Panels_Layer"  className="absolute top-0 left-0 h-full w-full pointer-events-none">
         <CardDemo />
-        <ClickDemo />
+        <GetRequestDemo />
+        <ToastDemo />
       </div>
+        <Toaster />
     </>
   )
 }
