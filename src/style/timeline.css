@@ -1,0 +1,16 @@
+.range-slider {
+    height: 16px;
+    background: #4b4d61;
+}
+
+.range-slider .range-slider__range {
+    background: #ff4141;
+}
+
+.range-slider .range-slider__thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: #ff4141;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
