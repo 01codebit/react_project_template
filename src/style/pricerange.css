@@ -1,0 +1,17 @@
+#price-range #slider-track {
+    height: 12px;
+    background: linear-gradient(to right, #ff0000, rgba(0, 0, 0, 0.5), #ff0000);
+    background-size: 200% 100%;
+    background-position: 50% 0;
+}
+
+#price-range .range-slider .range-slider__range {
+    background: rgba(255, 65, 65, 0.2);
+}
+
+#price-range .range-slider .range-slider__thumb {
+    width: 6px;
+    height: 24px;
+    border-radius: 0;
+    background: #ff4141;
+}

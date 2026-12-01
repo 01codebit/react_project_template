@@ -1,16 +1,16 @@
-.range-slider {
-    height: 16px;
+#timeline .range-slider {
+    height: 12px;
     background: #4b4d61;
 }
 
-.range-slider .range-slider__range {
-    background: #ff4141;
+#timeline .range-slider .range-slider__range {
+    background: #02e2ff86;
 }
 
-.range-slider .range-slider__thumb {
-    width: 20px;
-    height: 20px;
+#timeline .range-slider .range-slider__thumb {
+    width: 14px;
+    height: 14px;
     border-radius: 4px;
-    background: #ff4141;
+    background: #02e2ff86;
     transform: translate(-50%, -50%) rotate(45deg);
 }
