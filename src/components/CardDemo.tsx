@@ -11,8 +11,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { useRef } from 'react';
-import Draggable from 'react-draggable';
+import { useRef } from 'react'
+import Draggable from 'react-draggable'
 
 export function CardDemo() {
   const nodeRef = useRef(null);
