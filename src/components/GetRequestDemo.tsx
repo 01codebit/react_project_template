@@ -14,11 +14,13 @@ function getRequest() {
 
    axios
       // .get('http://api.carburanti.dev.white3.it/v1/client/configuration', {
-      .get('https://jsonplaceholder.typicode.com/posts', {
+      // .get('https://jsonplaceholder.typicode.com/posts', {
+      .get('http://localhost:8080/v1/aggregati/comunale/count/impianti.json', {
          timeout: 5000, // 5 seconds. See "Handling Timeouts" below for matching error handling
       })
       .then(function (response) {
-         console.log(response);
+         console.log(response.data.response);
+         console.log(response.data.response[0].Totali);
       })
       .catch(function (error) {
          console.log(error);
