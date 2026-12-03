@@ -33,11 +33,11 @@ export default function Totals() {
     }, []);
 
     return (
-        <div className="place-self-start grid grid-cols-1 gap-4 border-2 border-gray-300 rounded-lg px-4 py-1 bg-gray-100 m-4">
+        <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-300 rounded-lg px-4 py-1 bg-gray-100 m-4">
           <div className="grid grid-rows-3 grid-cols-2 gap-1 content-center">
             <span className="text-xs font-bold font-sans text-gray-700">IMPIANTI</span>
             <span className="text-left text-xs text-red-600 font-bold">{totals?.TotaliAlarmed}</span>
-            <span className="text-left text-xs text-gray-700">{totals?.Totali}</span>
+            <span className="text-left text-xs text-black">{totals?.Totali}</span>
           <div className="flex gap-2 content-center">
               <div className="w-2 h-2 border-red-600 
                         border-r-2 border-b-2 transform 
