@@ -34,7 +34,7 @@ export default function TimeLine() {
                 ))}
                 <Slider.Thumb
                     aria-label="Volume"
-                    className="w-1 h-4 border border-red-600 bg-red-600 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-neutral-950 dark:has-[:focus-visible]:outline-white dark:border-white dark:bg-neutral-950"
+                    className="w-3 h-5 border border-sky-200 bg-sky-600 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-neutral-950 dark:has-[:focus-visible]:outline-white dark:border-white dark:bg-neutral-950"
                 />
                 </Slider.Track>
             </Slider.Control>
