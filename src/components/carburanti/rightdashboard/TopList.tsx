@@ -24,7 +24,7 @@ export default function TopList() {
 
     return (
         <div>
-            <span className="text-xs font-bold font-sans text-gray-700">CIAO</span>
+            <span className="text-xs font-bold font-sans text-gray-700">TopList work in progress...</span>
         </div>
     )
 }

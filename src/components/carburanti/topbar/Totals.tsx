@@ -1,21 +1,8 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { ImpiantiStats } from '../model/ImpiantiStats'
 
 const endpoint = 'http://localhost:8080/v1/aggregati/comunale/count/impianti.json';
-
-class ImpiantiStats {
-  Totali!: number;
-  TotaliAlarmed!: number;
-  AlarmedUp!: number;
-  AlarmedDown!: number;
-  AltroTotali!: number;
-  AltroAlarmed!: number
-  AutostradaliTotali!: number;
-  AutostradaliAlarmed!: number;
-  StradeStataliTotali!: number
-  StradeStataliAlarmed!: number;
-  MeseAnnoVendita!: number;
-}
 
 export default function Totals() {
 

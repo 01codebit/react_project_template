@@ -17,10 +17,10 @@ export default function FilterButton({name, values, totals}: Readonly<{name?: st
             <div className="mx-1 flex flex-col gap-1">
                 {values?.map((value, index) => (
                     <Button key={value}  className={`pointer-events-auto grid grid-cols-2 gap-10 ${active[index] ? "bg-blue-500/50 dark:bg-blue-900/50 hover:bg-blue-500/70 dark:hover:bg-blue-900/70" : "bg-gray-500/50 dark:bg-gray-900/50 hover:bg-gray-500/70 dark:hover:bg-gray-900/70"} rounded-md`} onClick={() => handleFilterClick(index)}>
-                    <div className="px-4 py-2 text-xs text-neutral-600 dark:text-neutral-400">
+                    <div className="pl-2 py-2 text-xs text-neutral-600 dark:text-neutral-400 text-left">
                         {value}
                     </div>
-                    <div className="px-4 py-2 text-xs text-neutral-600 dark:text-neutral-400 font-bold">
+                    <div className="pr-2 py-2 text-xs text-neutral-600 dark:text-neutral-400 font-bold text-right">
                         {totals?.[index] || 0}
                     </div>
                     </Button>
