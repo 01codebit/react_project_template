@@ -11,7 +11,6 @@ export default function Totals() {
     useEffect(() => {
         axios.get(endpoint)
             .then(response => {
-                console.log(response.data.response[0]);
                 setTotals(response.data.response[0]);
             })
             .catch(error => {

@@ -16,7 +16,6 @@ export default function FiltersPanel() {
     useEffect(() => {
         axios.get(impiantiEndpoint)
             .then(response => {
-                console.log(response.data.response[0]);
                 setTotals(response.data.response[0]);
             })
             .catch(error => {
@@ -25,7 +24,6 @@ export default function FiltersPanel() {
 
         axios.get(erogatoriEndpoint)
             .then(response => {
-                console.log(response.data.response[0]);
                 setErogatoriStats(response.data.response[0]);
             })
             .catch(error => {

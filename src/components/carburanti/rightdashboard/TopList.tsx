@@ -14,7 +14,7 @@ export default function TopList() {
     useEffect(() => {
         axios.get(endpoint)
             .then(response => {
-                console.log(response.data.response[0]);
+                // console.log(response.data.response[0]);
                 // setTopErogatori(response.data.response[0]);
             })
             .catch(error => {
