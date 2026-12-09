@@ -55,7 +55,7 @@ export function PriceRangeHalf(
 
 export default function PriceRange() {
   return (
-    <div className="pointer-events-auto w-full flex gap-1 h-[3rem]">
+    <div className="pointer-events-auto w-full flex gap-1">
         <PriceRangeHalf defaultValue={25} min={LEFT_MIN} max={LEFT_MAX} step={1} MARKS={LEFT_MARKS} direction="right-to-left"/>
             <div className="text-center h-[2rem] bg-neutral-200 dark:bg-neutral-800 rounded-md border border-neutral-300 dark:border-neutral-600 px-2 py-1 font-bold text-neutral-500 dark:text-white">08/17</div>
         <PriceRangeHalf defaultValue={25} min={RIGHT_MIN} max={RIGHT_MAX} step={1} MARKS={RIGHT_MARKS} direction="left-to-right"/>

@@ -19,7 +19,7 @@ const MARKS = [0, 10, 20, 30, 40, 50];
 
 export default function TimeLine() {
     return (
-    <div className="pointer-events-auto grow h-[2rem]">
+    <div className="pointer-events-auto grow">
             <Slider.Root defaultValue={MAX} min={MIN} max={MAX} step={1}>
             <Slider.Control className="flex touch-none items-center py-2.5 px-4 select-none bg-gradient-to-b from-sky-500 to-sky-900 dark:from-neutral-800 dark:to-neutral-950 rounded-xl border border-neutral-300 dark:border-neutral-600">
                 <Slider.Track className="h-1 w-full bg-neutral-200 select-none dark:bg-neutral-800">

@@ -19,7 +19,7 @@ export function CardDemo() {
 
   return (
     <Draggable bounds="parent" nodeRef={nodeRef}>
-    <Card className="w-full max-w-sm absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-auto" ref={nodeRef}>
+    <Card className="w-full max-w-sm absolute top-1/2 left-1/2 pointer-events-auto" ref={nodeRef}>
       <CardHeader className={undefined}>
         <CardTitle className={undefined}>Login to your account</CardTitle>
         <CardDescription className={undefined}>
