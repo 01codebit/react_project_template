@@ -1,6 +1,6 @@
 import './App.css'
 
-import MapGL from './components/Map'
+import MapGL from './components/Map_simple'
 import UILayer from './components/layers/UILayer'
 import PanelsLayer from './components/layers/PanelsLayer'
 
