@@ -21,47 +21,47 @@ function MapGL() {
 
 	useEffect(() => {
 
-		// axios.get(markersEndpoint)
-		// 	.then(response => {
+		axios.get(markersEndpoint)
+			.then(response => {
 				
-		// 		let marks = markers;
-		// 		for (const element of response.data.response) {
-		// 			let x = element as Impianto;
-		// 			marks.push(x);
-		// 		}
-		// 		setMarkers(marks);
+				let marks = markers;
+				for (const element of response.data.response) {
+					let x = element as Impianto;
+					marks.push(x);
+				}
+				setMarkers(marks);
 
-		// 		console.log("[Map] Markers data: ", marks.length);
-		// 		console.log("[Map] Markers status: ", markers.length);
-
-
-		// 		if (markers.length > 0) {
-		// 			console.log("[Map] Markers data:", markers.length);
-
-		// 			// create a custom marker element
-		// 			const el = document.createElement('div');
-		// 			// add a class or style to the element
-		// 			el.className = 'custom-marker';
-		// 			el.style.backgroundImage = 'url(path/to/marker.png)';
-		// 			el.style.width = '32px';
-		// 			el.style.height = '32px';
-		// 			el.style.cursor = 'pointer';
-		// 			el.style.visibility = 'none';
+				console.log("[Map] Markers data: ", marks.length);
+				console.log("[Map] Markers status: ", markers.length);
 
 
-		// 			if (markers.length > 0 && mapRef.current) {
-		// 				markers.forEach(markerData => {
-		// 					const marker = new mapboxgl.Marker({
-		// 						//element: el
-		// 						color: '#ff0000'
-		// 					})
-		// 						.setLngLat([markerData.Coordinate.coordinates[0], markerData.Coordinate.coordinates[1]])
-		// 						.addTo(mapRef.current);
+				if (markers.length > 0) {
+					console.log("[Map] Markers data:", markers.length);
 
-		// 					marker.getElement().style.display = 'none';
-		// 					markersList.push(marker);
-		// 				});
-		// 			}
+					// create a custom marker element
+					const el = document.createElement('div');
+					// add a class or style to the element
+					el.className = 'custom-marker';
+					el.style.backgroundImage = 'url(path/to/marker.png)';
+					el.style.width = '32px';
+					el.style.height = '32px';
+					el.style.cursor = 'pointer';
+					el.style.visibility = 'none';
+
+
+					if (markers.length > 0 && mapRef.current) {
+						markers.forEach(markerData => {
+							const marker = new mapboxgl.Marker({
+								//element: el
+								color: '#ff0000'
+							})
+								.setLngLat([markerData.Coordinate.coordinates[0], markerData.Coordinate.coordinates[1]])
+								.addTo(mapRef.current);
+
+							marker.getElement().style.display = 'none';
+							markersList.push(marker);
+						});
+					}
 
 					// let features = markers.map(marker => ({
 					// 	'type': "Feature",
@@ -128,17 +128,21 @@ function MapGL() {
 						// 		'icon-size': 1.5
 						// 	}
 						// });
-				// 	});
+					// });
 
 
-				// }
-				// else
-				// 	console.log("[Map] No markers data available.");
+					mapRef.current.on('zoom', function () {
+						updateMarkerVisibility();
+					});
 
-			// })
-			// .catch(error => {
-			// 	console.error('Error fetching markers:', error);
-			// });
+				}
+				else
+					console.log("[Map] No markers data available.");
+
+			})
+			.catch(error => {
+				console.error('Error fetching markers:', error);
+			});
 
 		mapRef.current = new mapboxgl.Map({
 			accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
@@ -186,16 +190,16 @@ function MapGL() {
     // 	}
 	// }, [])
 
-	// function updateMarkerVisibility() {
-	// 	const zoom = mapRef.current.getZoom();
-	// 	console.log("PORCODDIO zoom: " + zoom)
-	// 	const visible = zoom >= 12; // Show at zoom 12 and closer
+	function updateMarkerVisibility() {
+		const zoom = mapRef.current.getZoom();
+		console.log("[Map] zoom: " + zoom)
+		const visible = zoom >= 12; // Show at zoom 12 and closer
 
-	// 	console.log(markersList.length);
-	// 	markersList.forEach(marker => {
-	// 		marker.getElement().style.display = visible ? '' : 'none';
-	// 	});
-	// }
+		console.log(markersList.length);
+		markersList.forEach(marker => {
+			marker.getElement().style.display = visible ? '' : 'none';
+		});
+	}
 
 
 	return (<div id='map-container' ref={mapContainerRef} />)
