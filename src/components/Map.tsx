@@ -4,7 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import useSupercluster from 'use-supercluster';
 import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
-import type { GeoJsonProperties, Geometry } from 'geojson';
+import type { FeatureCollection } from 'geojson';
 
 const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 
@@ -25,10 +25,13 @@ function MapGL() {
 			.then(response => {
 				
 				let marks = markers;
-				for (const element of response.data.response) {
-					let x = element as Impianto;
-					marks.push(x);
-				}
+				// for (const element of response.data.response) {
+				// 	let x = element as Impianto;
+				// 	marks.push(x);
+				// }
+
+				response.data.response.map((element: Impianto) => marks.push(element as Impianto));
+
 				setMarkers(marks);
 
 				console.log("[Map] Markers data: ", marks.length);
@@ -38,47 +41,49 @@ function MapGL() {
 				if (markers.length > 0) {
 					console.log("[Map] Markers data:", markers.length);
 
-					// create a custom marker element
-					const el = document.createElement('div');
-					// add a class or style to the element
-					el.className = 'custom-marker';
-					el.style.backgroundImage = 'url(path/to/marker.png)';
-					el.style.width = '32px';
-					el.style.height = '32px';
-					el.style.cursor = 'pointer';
-					el.style.visibility = 'none';
+					// // create a custom marker element
+					// const el = document.createElement('div');
+					// // add a class or style to the element
+					// el.className = 'custom-marker';
+					// el.style.backgroundImage = 'url(path/to/marker.png)';
+					// el.style.width = '32px';
+					// el.style.height = '32px';
+					// el.style.cursor = 'pointer';
+					// el.style.visibility = 'none';
 
 
-					if (markers.length > 0 && mapRef.current) {
-						markers.forEach(markerData => {
-							const marker = new mapboxgl.Marker({
-								//element: el
-								color: '#ff0000'
-							})
-								.setLngLat([markerData.Coordinate.coordinates[0], markerData.Coordinate.coordinates[1]])
-								.addTo(mapRef.current);
+					// if (markers.length > 0 && mapRef.current) {
+					// 	markers.forEach(markerData => {
+					// 		const marker = new mapboxgl.Marker({
+					// 			//element: el
+					// 			color: '#ff0000'
+					// 		})
+					// 			.setLngLat([markerData.Coordinate.coordinates[0], markerData.Coordinate.coordinates[1]])
+					// 			.addTo(mapRef.current);
 
-							marker.getElement().style.display = 'none';
-							markersList.push(marker);
-						});
-					}
+					// 		marker.getElement().style.display = 'none';
+					// 		markersList.push(marker);
+					// 	});
+					// }
 
-					// let features = markers.map(marker => ({
-					// 	'type': "Feature",
-					// 	'properties': { 'title': marker.Nome },
-					// 	'geometry': {
-					// 		'type': "Point",
-					// 		coordinates: [
-					// 			marker.Coordinate.coordinates[0],
-					// 			marker.Coordinate.coordinates[1]
-					// 		]
-					// 	}
-					// }));
+					let features = markers.map(marker => ({
+						type: "Feature",
+						properties: { 'title': marker.Nome },
+						geometry: {
+							type: "Point",
+							coordinates: [
+								marker.Coordinate.coordinates[0],
+								marker.Coordinate.coordinates[1]
+							]
+						}
+					}));
 
-					// const myGeojsonData = new GeoJSON.GeoJSON(){
-					// 	'type': 'FeatureCollection',
-					// 	'features': features
-					// };
+					const myGeojsonData = {
+						type: 'FeatureCollection',
+						features: features
+					};
+
+					console.log("[Map] myGeojsonData: " + JSON.stringify(myGeojsonData));
 
 					// const bb = mapRef.current
 					// 	.getBounds()
@@ -98,37 +103,42 @@ function MapGL() {
 					// setGeoJsonData(myGeojsonData);
 
 
-					// mapRef.current?.on('style.load', function () {
+					mapRef.current?.on('load', function () {
 
-					// 	console.log("[Map] Adding source and layers to the map...");
+						console.log("[Map] Adding source and layers to the map...");
 
-						// mapRef.current?.addSource('my-pointdata-source', {
-						// 	'type': 'geojson',
-						// 	'data': geoJsonData
-						// });
+						if (mapRef.current?.getSource('my-pointdata-source')) {
+							mapRef.current?.removeLayer('circle-layer');
+							mapRef.current?.removeLayer('symbol-layer');
+							mapRef.current?.removeSource('my-pointdata-source');
+						}
+						mapRef.current?.addSource('my-pointdata-source', {
+							'type': 'geojson',
+							'data': myGeojsonData as FeatureCollection
+						});
 
-						// // add a circle layer
-						// mapRef.current?.addLayer({
-						// 	'id': 'circle-layer',
-						// 	'type': 'circle',
-						// 	'source': 'my-pointdata-source',
-						// 	'paint': {
-						// 		'circle-radius': 6,
-						// 		'circle-color': '#007cbf'
-						// 	}
-						// });
+						// add a circle layer
+						mapRef.current?.addLayer({
+							'id': 'circle-layer',
+							'type': 'circle',
+							'source': 'my-pointdata-source',
+							'paint': {
+								'circle-radius': 3,
+								'circle-color': '#007cbf'
+							}
+						});
 
-						// // add a symbol layer
-						// mapRef.current?.addLayer({
-						// 	'id': 'symbol-layer',
-						// 	'type': 'symbol',
-						// 	'source': 'my-pointdata-source',
-						// 	'layout': {
-						// 		'icon-image': 'my-icon',
-						// 		'icon-size': 1.5
-						// 	}
-						// });
-					// });
+						// add a symbol layer
+						mapRef.current?.addLayer({
+							'id': 'symbol-layer',
+							'type': 'symbol',
+							'source': 'my-pointdata-source',
+							'layout': {
+								'icon-image': 'my-icon',
+								'icon-size': 1.5
+							}
+						});
+					});
 
 
 					mapRef.current.on('zoom', function () {
