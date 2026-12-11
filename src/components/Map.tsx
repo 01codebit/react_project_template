@@ -1,12 +1,34 @@
 import { useRef, useEffect, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
-import useSupercluster from 'use-supercluster';
 import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
-import type { FeatureCollection } from 'geojson';
+import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
+import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
 
-const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
+//const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
+const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
+
+// const mapStyle = 'mapbox://styles/mapbox/standard';
+//const mapStyle = 'mapbox://styles/mapbox/light-v11';
+const mapStyle = 'mapbox://styles/mapbox/dark-v11';
+
+const alarmedPalette = [
+	'#00ff00',
+	'#ffff00',
+	'#ff6600',
+	'#ff0000',
+	'#660000'
+];
+
+const alarmedThreshold = [
+	20,
+	40,
+	60,
+	80,
+	1000
+];
+
 
 function MapGL() {
 	
@@ -15,7 +37,7 @@ function MapGL() {
 
 	const startingZoom = 6;
 
-	let [markers, setMarkers] = useState<Impianto[]>([]);
+	let [markers, setMarkers] = useState<ImpiantoMarker[]>([]);
 
 	let markersList: mapboxgl.Marker[] = [];
 
@@ -24,23 +46,69 @@ function MapGL() {
 		axios.get(markersEndpoint)
 			.then(response => {
 				
+				console.log("[Map] first marker: " + response.data.response[0]);
 				let marks = markers;
-				// for (const element of response.data.response) {
-				// 	let x = element as Impianto;
-				// 	marks.push(x);
-				// }
+				let alarmed = 0;
+				let ggNoData: number[] = [];
+				for (let i = 0; i < 12; i++) ggNoData[i] = 0;
+				response.data.response.map((element: any[]) => {
+					/*
+						0 - idImpianto,
+						1 - cod_ditta,
+						2 - affidabile,
+						3 - storico_impianto,
+						4 - meseAnnoVendita,
+						5 - ErogatoriImpianto,
+						6 - ErogatoriAllarmati,
+						7 - Alerted
+						8 - latitudineImpianto,
+						9 - longitudineImpianto,
+						10 - ggNoData
+					*/
 
-				response.data.response.map((element: Impianto) => marks.push(element as Impianto));
+					let x = {
+						IdImpianto: element[0],
+						CodiceDitta: element[1],
+						IndicatoreAffidabilita: element[2],
+						StoricoImpianto: element[3],
+						MeseAnno: element[4],
+						ErogatoriTotali: element[5],
+						ErogatoriAllarmati: element[6],
+						Alarmed: element[7],
+						Latitudine: element[8],
+						Longitudine: element[9],
+						GgNoData: element[10],
+					}
+					marks.push(x);
+
+					if (x.Alarmed > 0) alarmed++;
+					
+					ggNoData[x.GgNoData%10]++;
+				});
 
 				setMarkers(marks);
 
-				console.log("[Map] Markers data: ", marks.length);
+				console.log("[Map] Markers data: ", marks.length + " (alarmed: " + alarmed + ")");
+				console.log("[Map] GgNoData: ", ggNoData);
 				console.log("[Map] Markers status: ", markers.length);
 
 
-				if (markers.length > 0) {
-					console.log("[Map] Markers data:", markers.length);
+				let markersByAlarm: ImpiantoMarker[][] = [];
+				let inserted: boolean[] = [false];
+				for (let k = 0; k < markers.length; k++) {
+					for (let y = 0; y < alarmedThreshold.length; y++) {
+						if (inserted[k]) continue;
+						if (markers[k].GgNoData < alarmedThreshold[y]) {
+							if (!markersByAlarm[y])
+								markersByAlarm[y] = [];
 
+							markersByAlarm[y].push(markers[k]);
+							inserted[k] = true;
+						}
+					}
+				}
+
+				if (markersByAlarm.length > 0) {
 					// // create a custom marker element
 					// const el = document.createElement('div');
 					// // add a class or style to the element
@@ -65,85 +133,81 @@ function MapGL() {
 					// 		markersList.push(marker);
 					// 	});
 					// }
+					let myGeojsonData: FeatureCollection<Geometry, GeoJsonProperties>[] = [];
+					for (let j = 0; j < alarmedThreshold.length; j++) {
 
-					let features = markers.map(marker => ({
-						type: "Feature",
-						properties: { 'title': marker.Nome },
-						geometry: {
-							type: "Point",
-							coordinates: [
-								marker.Coordinate.coordinates[0],
-								marker.Coordinate.coordinates[1]
-							]
-						}
-					}));
-
-					const myGeojsonData = {
-						type: 'FeatureCollection',
-						features: features
-					};
-
-					console.log("[Map] myGeojsonData: " + JSON.stringify(myGeojsonData));
-
-					// const bb = mapRef.current
-					// 	.getBounds()
-					// 	.toArray()
-					// 	.flat();
-
-					// const { clusters, supercluster } = useSupercluster({
-					// 	points: features,
-					// 	bounds: [
-					// 		bb[0], bb[1], bb[2], bb[3]
-					// 	],
-					// 	zoom: startingZoom,
-					// 	options: { radius: 75, maxZoom: 20 }
-					// });
-
-					// console.log("[Map] GeoJSON Data: ", myGeojsonData);
-					// setGeoJsonData(myGeojsonData);
-
+						// features[j] = markersByAlarm[j].map((marker): Feature<Geometry, GeoJsonProperties> => ({
+						// 	type: "Feature",
+						// 	properties: { title: marker.IdImpianto },
+						// 	geometry: {
+						// 		type: "Point",
+						// 		coordinates: [
+						// 			marker.Longitudine,
+						// 			marker.Latitudine
+						// 		]
+						// 	}
+						// }));
+						console.log("[Map]markersByAlarm["+j+"].length: " + markersByAlarm[j].length);
+						myGeojsonData[j] = {
+							type: 'FeatureCollection',
+							features: markersByAlarm[j].map((marker): Feature<Geometry, GeoJsonProperties> => ({
+								type: "Feature",
+								properties: { title: marker.IdImpianto },
+								geometry: {
+									type: "Point",
+									coordinates: [
+										marker.Longitudine,
+										marker.Latitudine
+									]
+								}
+							}))
+						};
+					}
 
 					mapRef.current?.on('load', function () {
 
 						console.log("[Map] Adding source and layers to the map...");
 
-						if (mapRef.current?.getSource('my-pointdata-source')) {
-							mapRef.current?.removeLayer('circle-layer');
-							mapRef.current?.removeLayer('symbol-layer');
-							mapRef.current?.removeSource('my-pointdata-source');
+						for (let i = 0; i < alarmedThreshold.length; i++) {
+
+							if (mapRef.current?.getSource('my-pointdata-source-' + i)) {
+								mapRef.current?.removeLayer('circle-layer-' + i);
+								mapRef.current?.removeSource('my-pointdata-source-' + i);
+							}
+							
+							mapRef.current?.addSource('my-pointdata-source-' + i, {
+								'type': 'geojson',
+								'data': myGeojsonData[i] as FeatureCollection
+							});
+
+							// add a circle layer
+							mapRef.current?.addLayer({
+								'id': 'circle-layer-' + i,
+								'type': 'circle',
+								'source': 'my-pointdata-source-' + i,
+								'paint': {
+									'circle-radius': 3,
+									'circle-color': alarmedPalette[i]
+								}
+							});
 						}
-						mapRef.current?.addSource('my-pointdata-source', {
-							'type': 'geojson',
-							'data': myGeojsonData as FeatureCollection
-						});
 
-						// add a circle layer
-						mapRef.current?.addLayer({
-							'id': 'circle-layer',
-							'type': 'circle',
-							'source': 'my-pointdata-source',
-							'paint': {
-								'circle-radius': 3,
-								'circle-color': '#007cbf'
-							}
-						});
-
-						// add a symbol layer
-						mapRef.current?.addLayer({
-							'id': 'symbol-layer',
-							'type': 'symbol',
-							'source': 'my-pointdata-source',
-							'layout': {
-								'icon-image': 'my-icon',
-								'icon-size': 1.5
-							}
-						});
+						// // add a symbol layer
+						// mapRef.current?.addLayer({
+						// 	'id': 'symbol-layer',
+						// 	'type': 'symbol',
+						// 	'source': 'my-pointdata-source',
+						// 	'layout': {
+						// 		'icon-image': 'monument',
+						// 		'icon-size': 1.5
+						// 	}
+						// });
 					});
 
 
-					mapRef.current.on('zoom', function () {
-						updateMarkerVisibility();
-					});
+					// mapRef.current.on('zoom', function () {
+					// 	// updateMarkerVisibility();
+					// });
 
 				}
 				else
@@ -161,7 +225,7 @@ function MapGL() {
 			zoom: startingZoom, // starting zoom
 			pitch: 50,
 			// style: 'mapbox://styles/mapbox/standard-satellite',
-			style: 'mapbox://styles/mapbox/standard',
+			style: mapStyle,
 			config: {
 				basemap: {
 					font: "Roboto Mono"
