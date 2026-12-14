@@ -13,23 +13,6 @@ const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/ma
 //const mapStyle = 'mapbox://styles/mapbox/light-v11';
 const mapStyle = 'mapbox://styles/mapbox/dark-v11';
 
-const alarmedPalette = [
-	'#cccccc',
-	'#ffff00',
-	'#ff6600',
-	'#ff3300',
-	'#ff0000'
-];
-
-const alarmedThreshold = [
-	20,
-	40,
-	60,
-	80,
-	1000
-];
-
-
 function MapGL() {
 	
 	const mapRef = useRef<mapboxgl.Map>(null!);
@@ -92,23 +75,7 @@ function MapGL() {
 				console.log("[Map] GgNoData: ", ggNoData);
 				console.log("[Map] Markers status: ", markers.length);
 
-
-				let markersByAlarm: ImpiantoMarker[][] = [];
-				let inserted: boolean[] = [false];
-				for (let k = 0; k < markers.length; k++) {
-					for (let y = 0; y < alarmedThreshold.length; y++) {
-						if (inserted[k]) continue;
-						if (markers[k].GgNoData < alarmedThreshold[y]) {
-							if (!markersByAlarm[y])
-								markersByAlarm[y] = [];
-
-							markersByAlarm[y].push(markers[k]);
-							inserted[k] = true;
-						}
-					}
-				}
-
-				if (markersByAlarm.length > 0) {
+				if (markers.length > 0) {
 					// // create a custom marker element
 					// const el = document.createElement('div');
 					// // add a class or style to the element
@@ -118,7 +85,6 @@ function MapGL() {
 					// el.style.height = '32px';
 					// el.style.cursor = 'pointer';
 					// el.style.visibility = 'none';
-
 
 					// if (markers.length > 0 && mapRef.current) {
 					// 	markers.forEach(markerData => {
@@ -133,102 +99,110 @@ function MapGL() {
 					// 		markersList.push(marker);
 					// 	});
 					// }
-					let myGeojsonData: FeatureCollection<Geometry, GeoJsonProperties>[] = [];
-					for (let j = 0; j < alarmedThreshold.length; j++) {
+					// let myGeojsonData: FeatureCollection<Geometry, GeoJsonProperties>[] = [];
+					// for (let j = 0; j < alarmedThreshold.length; j++) {
 
-						// features[j] = markersByAlarm[j].map((marker): Feature<Geometry, GeoJsonProperties> => ({
-						// 	type: "Feature",
-						// 	properties: { title: marker.IdImpianto },
-						// 	geometry: {
-						// 		type: "Point",
-						// 		coordinates: [
-						// 			marker.Longitudine,
-						// 			marker.Latitudine
-						// 		]
-						// 	}
-						// }));
-						console.log("[Map]markersByAlarm["+j+"].length: " + markersByAlarm[j].length);
-						myGeojsonData[j] = {
-							type: 'FeatureCollection',
-							features: markersByAlarm[j].map((marker): Feature<Geometry, GeoJsonProperties> => ({
-								type: "Feature",
-								properties: { title: marker.IdImpianto, desc: marker.CodiceDitta },
-								geometry: {
-									type: "Point",
-									coordinates: [
-										marker.Longitudine,
-										marker.Latitudine
-									]
-								}
-							}))
-						};
-					}
+					let myGeojsonData = {
+						type: 'FeatureCollection',
+						features: markers.map((marker): Feature<Geometry, GeoJsonProperties> => ({
+							type: "Feature",
+							properties: {
+								title: marker.IdImpianto,
+								desc: marker.CodiceDitta,
+								weight: marker.GgNoData,
+								data: marker
+							},
+							geometry: {
+								type: "Point",
+								coordinates: [
+									marker.Longitudine,
+									marker.Latitudine
+								]
+							}
+						}))
+					};
 
 					mapRef.current?.on('load', function () {
 
 						console.log("[Map] Adding source and layers to the map...");
+					
+						if (mapRef.current?.getSource('my-pointdata-source')) {
+							mapRef.current?.removeLayer('circle-layer');
+							mapRef.current?.removeLayer('symbol-layer');
+							mapRef.current?.removeInteraction('click-on-symbols');
 
-						for (let i = 0; i < alarmedThreshold.length; i++) {
-
-							if (mapRef.current?.getSource('my-pointdata-source-' + i)) {
-								mapRef.current?.removeSource('my-pointdata-source-' + i);
-								mapRef.current?.removeLayer('circle-layer-' + i);
-								mapRef.current?.removeLayer('symbol-layer-' + i);
-							}
-							
-							mapRef.current?.addSource('my-pointdata-source-' + i, {
-								'type': 'geojson',
-								'data': myGeojsonData[i] as FeatureCollection
-							});
-
-							mapRef.current?.addLayer({
-								'id': 'circle-layer-' + i,
-								'type': 'circle',
-								'source': 'my-pointdata-source-' + i,
-								'paint': {
-									"circle-radius": [
-										"interpolate", ["linear"], ["zoom"],
-										// zoom is 5 (or less) -> circle radius will be 1px
-										7, 1,
-										// zoom is 10 (or greater) -> circle radius will be 5px
-										12, 5
-									],
-									'circle-color': alarmedPalette[i]
-								}
-							});
-
-							mapRef.current?.addLayer({
-								'id': 'symbol-layer-' + i,
-								'type': 'symbol',
-								'source': 'my-pointdata-source-' + i,
-								minzoom: 12,
-								maxzoom: 20,
-								layout: {
-									// Set the label content to the
-									// feature's `name` property
-									'text-field': ['get', 'title'],
-									'text-anchor': 'bottom',
-									'text-size': 14
-								},
-								paint: {
-									'text-color': '#ffffff',
-									'text-halo-color': '#333333',
-									'text-halo-width': 1,
-									'text-translate': [0, -8]
-								}
-							});
+							mapRef.current?.removeSource('my-pointdata-source');
 						}
 
-						// // add a symbol layer
-						// mapRef.current?.addLayer({
-						// 	'id': 'symbol-layer',
-						// 	'type': 'symbol',
-						// 	'source': 'my-pointdata-source',
-						// 	'layout': {
-						// 		'icon-image': 'monument',
-						// 		'icon-size': 1.5
-						// 	}
-						// });
+						mapRef.current?.addSource('my-pointdata-source', {
+							'type': 'geojson',
+							'data': myGeojsonData as FeatureCollection
+						});
+
+						mapRef.current?.addLayer({
+							'id': 'circle-layer',
+							'type': 'circle',
+							'source': 'my-pointdata-source',
+							'paint': {
+								"circle-radius": [
+									"interpolate", ["linear"], ["zoom"],
+									// zoom is 5 (or less) -> circle radius will be 1px
+									7, 1,
+									// zoom is 10 (or greater) -> circle radius will be 5px
+									12, 5,
+									// 15, ["get", "weight"]
+								],
+								'circle-color': [
+									'interpolate',
+									['linear'],
+									['get', 'weight'],
+										0, '#666666',
+										10, '#cccccc',
+										20, '#ffff00',
+										30, '#ff6600',
+										40,	'#ff3300',
+										50,	'#ff0000'
+								]
+							}
+						});
+
+						mapRef.current?.addLayer({
+							'id': 'symbol-layer',
+							'type': 'symbol',
+							'source': 'my-pointdata-source',
+							minzoom: 12,
+							maxzoom: 20,
+							layout: {
+								// Set the label content to the
+								// feature's `title` property
+								'text-field': ['get', 'title'],
+								'text-anchor': 'bottom',
+								'text-size': 14
+							},
+							paint: {
+								'text-color': '#ffffff',
+								'text-halo-color': '#333333',
+								'text-halo-width': 1,
+								'text-translate': [0, -8],
+							}
+						});
+
+						mapRef.current?.addInteraction(
+							'click-on-symbols', {
+								type: 'click',
+								target: {
+									layerId: 'symbol-layer'
+								},
+								handler: ({ feature }) => {
+									if (feature?.properties.data) {
+										let data = JSON.parse(feature?.properties.data as string) as ImpiantoMarker;
+										console.log('Clicked on marker: ' + feature?.properties.data);
+										// handle the click event, e.g., show a popup or highlight the feature
+										// TODO ...
+									}
+								}
+							});
+
 					});
 
 
