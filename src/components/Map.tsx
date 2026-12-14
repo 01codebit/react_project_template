@@ -14,11 +14,23 @@ const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/ma
 const mapStyle = 'mapbox://styles/mapbox/dark-v11';
 
 const alarmedPalette = [
-	'#00ff00',
+	'#cccccc',
 	'#ffff00',
 	'#ff6600',
-	'#ff0000',
-	'#660000'
+	'#ff3300',
+	'#ff0000'
+];
+
+const zoomLod = [
+	{ min: 12, max: 20 },
+	{ min: 7, max: 12 },
+	{ min: 0, max: 7 }
+];
+
+const poiCircleRadius = [
+	4,
+	2,
+	1
 ];
 
 const alarmedThreshold = [
@@ -152,7 +164,7 @@ function MapGL() {
 							type: 'FeatureCollection',
 							features: markersByAlarm[j].map((marker): Feature<Geometry, GeoJsonProperties> => ({
 								type: "Feature",
-								properties: { title: marker.IdImpianto },
+								properties: { title: marker.IdImpianto, desc: marker.CodiceDitta },
 								geometry: {
 									type: "Point",
 									coordinates: [
@@ -171,8 +183,12 @@ function MapGL() {
 						for (let i = 0; i < alarmedThreshold.length; i++) {
 
 							if (mapRef.current?.getSource('my-pointdata-source-' + i)) {
-								mapRef.current?.removeLayer('circle-layer-' + i);
 								mapRef.current?.removeSource('my-pointdata-source-' + i);
+
+								for (let j = 0; j < zoomLod.length; j++) {
+									mapRef.current?.removeLayer('circle-layer-' + i + '_lod#' + j);
+								}
+								mapRef.current?.removeLayer('symbol-layer-' + i);
 							}
 							
 							mapRef.current?.addSource('my-pointdata-source-' + i, {
@@ -180,14 +196,39 @@ function MapGL() {
 								'data': myGeojsonData[i] as FeatureCollection
 							});
 
-							// add a circle layer
+							for (let j = 0; j < zoomLod.length; j++) {
+								// add a circle layer
+								mapRef.current?.addLayer({
+									'id': 'circle-layer-' + i + '_lod#' + j,
+									'type': 'circle',
+									'source': 'my-pointdata-source-' + i,
+									'paint': {
+										'circle-radius': poiCircleRadius[j],
+										'circle-color': alarmedPalette[i]
+									},
+									minzoom: zoomLod[j].min,
+									maxzoom: zoomLod[j].max
+								});
+							}
+
 							mapRef.current?.addLayer({
-								'id': 'circle-layer-' + i,
-								'type': 'circle',
+								'id': 'symbol-layer-' + i,
+								'type': 'symbol',
 								'source': 'my-pointdata-source-' + i,
-								'paint': {
-									'circle-radius': 3,
-									'circle-color': alarmedPalette[i]
+								minzoom: 12,
+								maxzoom: 20,
+								layout: {
+									// Set the label content to the
+									// feature's `name` property
+									'text-field': ['get', 'title'],
+									'text-anchor': 'bottom',
+									'text-size': 14
+								},
+								paint: {
+									'text-color': '#ffffff',
+									'text-halo-color': '#333333',
+									'text-halo-width': 1,
+									'text-translate': [0, -8]
 								}
 							});
 						}
