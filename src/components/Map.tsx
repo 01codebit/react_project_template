@@ -21,18 +21,6 @@ const alarmedPalette = [
 	'#ff0000'
 ];
 
-const zoomLod = [
-	{ min: 12, max: 20 },
-	{ min: 7, max: 12 },
-	{ min: 0, max: 7 }
-];
-
-const poiCircleRadius = [
-	4,
-	2,
-	1
-];
-
 const alarmedThreshold = [
 	20,
 	40,
@@ -184,10 +172,7 @@ function MapGL() {
 
 							if (mapRef.current?.getSource('my-pointdata-source-' + i)) {
 								mapRef.current?.removeSource('my-pointdata-source-' + i);
-
-								for (let j = 0; j < zoomLod.length; j++) {
-									mapRef.current?.removeLayer('circle-layer-' + i + '_lod#' + j);
-								}
+								mapRef.current?.removeLayer('circle-layer-' + i);
 								mapRef.current?.removeLayer('symbol-layer-' + i);
 							}
 							
@@ -196,20 +181,21 @@ function MapGL() {
 								'data': myGeojsonData[i] as FeatureCollection
 							});
 
-							for (let j = 0; j < zoomLod.length; j++) {
-								// add a circle layer
-								mapRef.current?.addLayer({
-									'id': 'circle-layer-' + i + '_lod#' + j,
-									'type': 'circle',
-									'source': 'my-pointdata-source-' + i,
-									'paint': {
-										'circle-radius': poiCircleRadius[j],
-										'circle-color': alarmedPalette[i]
-									},
-									minzoom: zoomLod[j].min,
-									maxzoom: zoomLod[j].max
-								});
-							}
+							mapRef.current?.addLayer({
+								'id': 'circle-layer-' + i,
+								'type': 'circle',
+								'source': 'my-pointdata-source-' + i,
+								'paint': {
+									"circle-radius": [
+										"interpolate", ["linear"], ["zoom"],
+										// zoom is 5 (or less) -> circle radius will be 1px
+										7, 1,
+										// zoom is 10 (or greater) -> circle radius will be 5px
+										12, 5
+									],
+									'circle-color': alarmedPalette[i]
+								}
+							});
 
 							mapRef.current?.addLayer({
 								'id': 'symbol-layer-' + i,
