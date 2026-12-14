@@ -1,7 +1,7 @@
-import TopBar from '../carburanti/topbar/TopBar'
-import BottomBar from '../carburanti/bottombar/BottomBar'
-import RightDashboard from '../carburanti/rightdashboard/RightDashboard'
-import LeftDashboard from '../carburanti/leftdashboard/LeftDashboard'
+import TopBar from '../topbar/TopBar'
+import BottomBar from '../bottombar/BottomBar'
+import RightDashboard from '../rightdashboard/RightDashboard'
+import LeftDashboard from '../leftdashboard/LeftDashboard'
 
 export default function UILayer() {
     return (

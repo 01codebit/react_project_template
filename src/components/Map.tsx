@@ -5,6 +5,7 @@ import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
+import PanelsLayer from './carburanti/layers/PanelsLayer';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
@@ -12,6 +13,9 @@ const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/ma
 // const mapStyle = 'mapbox://styles/mapbox/standard';
 //const mapStyle = 'mapbox://styles/mapbox/light-v11';
 const mapStyle = 'mapbox://styles/mapbox/dark-v11';
+
+const appStatus = 'prezzi';
+
 
 function MapGL() {
 	
@@ -110,6 +114,7 @@ function MapGL() {
 								title: marker.IdImpianto,
 								desc: marker.CodiceDitta,
 								weight: marker.GgNoData,
+								alarmed: marker.Alarmed,
 								data: marker
 							},
 							geometry: {
@@ -139,32 +144,61 @@ function MapGL() {
 							'data': myGeojsonData as FeatureCollection
 						});
 
-						mapRef.current?.addLayer({
-							'id': 'circle-layer',
-							'type': 'circle',
-							'source': 'my-pointdata-source',
-							'paint': {
-								"circle-radius": [
-									"interpolate", ["linear"], ["zoom"],
-									// zoom is 5 (or less) -> circle radius will be 1px
-									7, 1,
-									// zoom is 10 (or greater) -> circle radius will be 5px
-									12, 5,
-									// 15, ["get", "weight"]
-								],
-								'circle-color': [
-									'interpolate',
-									['linear'],
-									['get', 'weight'],
+						if (appStatus === 'prezzi') {
+							mapRef.current?.addLayer({
+								'id': 'circle-layer',
+								'type': 'circle',
+								'source': 'my-pointdata-source',
+								'paint': {
+									"circle-radius": [
+										"interpolate", ["linear"], ["zoom"],
+										7, 1,
+										// zoom is 5 (or less) -> circle radius will be 1px
+										12, 3,
+										// zoom is 10 (or greater) -> circle radius will be 5px
+										15, 10,
+										// 15, ["get", "weight"]
+									],
+									'circle-color': [
+										'interpolate',
+										['linear'],
+										['get', 'alarmed'],
+										0, '#666666',
+										1, '#ff0000'
+									]
+								}
+							});
+						}
+						else {
+							mapRef.current?.addLayer({
+								'id': 'circle-layer',
+								'type': 'circle',
+								'source': 'my-pointdata-source',
+								'paint': {
+									"circle-radius": [
+										"interpolate", ["linear"], ["zoom"],
+										7, 1,
+										// zoom is 5 (or less) -> circle radius will be 1px
+										12, 3,
+										// zoom is 10 (or greater) -> circle radius will be 5px
+										15, 10,
+										// 15, ["get", "weight"]
+									],
+									'circle-color': [
+										'interpolate',
+										['linear'],
+										['get', 'weight'],
 										0, '#666666',
 										10, '#cccccc',
 										20, '#ffff00',
 										30, '#ff6600',
-										40,	'#ff3300',
-										50,	'#ff0000'
-								]
-							}
-						});
+										40, '#ff3300',
+										50, '#ff0000'
+									]
+								}
+							});
+						}
+
 
 						mapRef.current?.addLayer({
 							'id': 'symbol-layer',
@@ -199,6 +233,7 @@ function MapGL() {
 										console.log('Clicked on marker: ' + feature?.properties.data);
 										// handle the click event, e.g., show a popup or highlight the feature
 										// TODO ...
+										PanelsLayer.prototype.addChild(data);
 									}
 								}
 							});
@@ -206,9 +241,10 @@ function MapGL() {
 					});
 
 
-					// mapRef.current.on('zoom', function () {
-					// 	// updateMarkerVisibility();
-					// });
+					mapRef.current.on('zoom', function () {
+						// updateMarkerVisibility();
+						// console.log('[Map] zoom: ' + mapRef?.current.getZoom());
+					});
 
 				}
 				else

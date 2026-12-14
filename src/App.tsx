@@ -1,8 +1,8 @@
 import './App.css'
 
 import MapGL from './components/Map'
-import UILayer from './components/layers/UILayer'
-import PanelsLayer from './components/layers/PanelsLayer'
+import UILayer from './components/carburanti/layers/UILayer'
+import PanelsLayer from './components/carburanti/layers/PanelsLayer'
 
 function App() {
 
