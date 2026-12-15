@@ -5,6 +5,7 @@ import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
+import { SelectedImpianto } from './carburanti/AppContext';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
@@ -15,7 +16,6 @@ const mapStyle = 'mapbox://styles/mapbox/dark-v11';
 
 const appStatus = 'prezzi';
 
-import { SelectedImpianto } from '@/App';
 
 function MapGL() {
 	

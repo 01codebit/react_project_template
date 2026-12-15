@@ -1,4 +1,4 @@
-import { createContext, useCallback, useMemo, useState } from 'react';
+import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 import type { ImpiantoMarker } from './model/ImpiantoMarker';
 
 // export interface SelectedImpiantoContext {
@@ -11,7 +11,7 @@ export const SelectedImpianto = createContext<{
 	onSelectImpianto: (target: ImpiantoMarker | null) => void;
 } | null>(null);
 
-export function AppContext() {
+export function AppContext({ children }: { children: ReactNode }) {
 
 	const [currentSelectedImpianto, setCurrentSelectedImpianto] = useState<ImpiantoMarker | null>(null);
 
@@ -27,6 +27,8 @@ export function AppContext() {
 	);
 
 	return (
-		<SelectedImpianto value={selectedImpiantoContext} />
+		<SelectedImpianto value={selectedImpiantoContext}>
+			{children}
+		</SelectedImpianto>
 	)
 }

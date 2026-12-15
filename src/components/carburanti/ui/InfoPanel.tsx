@@ -11,12 +11,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { useEffect, useRef, useState, useContext } from 'react'
+import { useRef, useContext } from 'react'
 import Draggable from 'react-draggable'
 
-import type { ImpiantoMarker } from "../model/ImpiantoMarker";
-
-import { SelectedImpianto } from '@/App';
+import { SelectedImpianto } from "../AppContext"
 
 export default function InfoPanel() {
 	const nodeRef = useRef(null);
