@@ -6,13 +6,16 @@ import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
 import { SelectedImpianto } from './carburanti/AppContext';
+import { Button } from './ui/button';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
 
-// const mapStyle = 'mapbox://styles/mapbox/standard';
-//const mapStyle = 'mapbox://styles/mapbox/light-v11';
-const mapStyle = 'mapbox://styles/mapbox/dark-v11';
+const mapStyles = [
+	'mapbox://styles/mapbox/standard',
+	'mapbox://styles/mapbox/light-v11',
+	'mapbox://styles/mapbox/dark-v11'
+];
 
 const appStatus = 'prezzi';
 
@@ -25,10 +28,13 @@ function MapGL() {
 	const selectedImpianto = useContext(SelectedImpianto);
 
 	const startingZoom = 6;
+	let styleIndex = 0;
 
 	let [markers, setMarkers] = useState<ImpiantoMarker[]>([]);
 
 	let markersList: mapboxgl.Marker[] = [];
+
+	let myGeojsonData = {};
 
 	useEffect(() => {
 
@@ -108,7 +114,7 @@ function MapGL() {
 					// let myGeojsonData: FeatureCollection<Geometry, GeoJsonProperties>[] = [];
 					// for (let j = 0; j < alarmedThreshold.length; j++) {
 
-					let myGeojsonData = {
+					myGeojsonData = {
 						type: 'FeatureCollection',
 						features: markers.map((marker): Feature<Geometry, GeoJsonProperties> => ({
 							type: "Feature",
@@ -128,126 +134,6 @@ function MapGL() {
 							}
 						}))
 					};
-
-					mapRef.current?.on('load', function () {
-
-						console.log("[Map] Adding source and layers to the map...");
-					
-						if (mapRef.current?.getSource('my-pointdata-source')) {
-							mapRef.current?.removeLayer('circle-layer');
-							mapRef.current?.removeLayer('symbol-layer');
-							mapRef.current?.removeInteraction('click-on-symbols');
-
-							mapRef.current?.removeSource('my-pointdata-source');
-						}
-
-						mapRef.current?.addSource('my-pointdata-source', {
-							'type': 'geojson',
-							'data': myGeojsonData as FeatureCollection
-						});
-
-						if (appStatus === 'prezzi') {
-							mapRef.current?.addLayer({
-								'id': 'circle-layer',
-								'type': 'circle',
-								'source': 'my-pointdata-source',
-								'paint': {
-									"circle-radius": [
-										"interpolate", ["linear"], ["zoom"],
-										7, 1,
-										// zoom is 5 (or less) -> circle radius will be 1px
-										12, 3,
-										// zoom is 10 (or greater) -> circle radius will be 5px
-										15, 10,
-										// 15, ["get", "weight"]
-									],
-									'circle-color': [
-										'interpolate',
-										['linear'],
-										['get', 'alarmed'],
-										0, '#666666',
-										1, '#ff0000'
-									]
-								}
-							});
-						}
-						else {
-							mapRef.current?.addLayer({
-								'id': 'circle-layer',
-								'type': 'circle',
-								'source': 'my-pointdata-source',
-								'paint': {
-									"circle-radius": [
-										"interpolate", ["linear"], ["zoom"],
-										7, 1,
-										// zoom is 5 (or less) -> circle radius will be 1px
-										12, 3,
-										// zoom is 10 (or greater) -> circle radius will be 5px
-										15, 10,
-										// 15, ["get", "weight"]
-									],
-									'circle-color': [
-										'interpolate',
-										['linear'],
-										['get', 'weight'],
-										0, '#666666',
-										10, '#cccccc',
-										20, '#ffff00',
-										30, '#ff6600',
-										40, '#ff3300',
-										50, '#ff0000'
-									]
-								}
-							});
-						}
-
-
-						mapRef.current?.addLayer({
-							'id': 'symbol-layer',
-							'type': 'symbol',
-							'source': 'my-pointdata-source',
-							minzoom: 12,
-							maxzoom: 20,
-							layout: {
-								// Set the label content to the
-								// feature's `title` property
-								'text-field': ['get', 'title'],
-								'text-anchor': 'bottom',
-								'text-size': 14
-							},
-							paint: {
-								'text-color': '#ffffff',
-								'text-halo-color': '#333333',
-								'text-halo-width': 1,
-								'text-translate': [0, -8],
-							}
-						});
-
-						mapRef.current?.addInteraction(
-							'click-on-symbols', {
-								type: 'click',
-								target: {
-									layerId: 'symbol-layer'
-								},
-								handler: ({ feature }) => {
-									if (feature?.properties.data) {
-										let data = JSON.parse(feature?.properties.data as string) as ImpiantoMarker;
-										console.log('Clicked on marker: ' + feature?.properties.data);
-										// handle the click event, e.g., show a popup or highlight the feature
-										// TODO ...
-										selectedImpianto?.onSelectImpianto(data);
-									}
-								}
-							});
-
-					});
-
-
-					mapRef.current.on('zoom', function () {
-						// updateMarkerVisibility();
-						// console.log('[Map] zoom: ' + mapRef?.current.getZoom());
-					});
-
 				}
 				else
 					console.log("[Map] No markers data available.");
@@ -264,7 +150,7 @@ function MapGL() {
 			zoom: startingZoom, // starting zoom
 			pitch: 50,
 			// style: 'mapbox://styles/mapbox/standard-satellite',
-			style: mapStyle,
+			style: mapStyles[styleIndex],
 			config: {
 				basemap: {
 					font: "Roboto Mono"
@@ -272,8 +158,18 @@ function MapGL() {
 			}
 		});
 
+		mapRef.current?.on('load', function () {
+			handleOnLoad();
+		});
+
+		mapRef.current.on('zoom', function () {
+			// updateMarkerVisibility();
+			// console.log('[Map] zoom: ' + mapRef?.current.getZoom());
+		});
+
 
 		// Terrain ----------------------------------------------------------------------------
+/*
 		if (mapRef.current) {
 			mapRef.current.on('style.load', () => {
 				mapRef.current.addSource('mapbox-dem', {
@@ -285,6 +181,7 @@ function MapGL() {
 				mapRef.current.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 });
 			});
 		}
+*/
 		// ------------------------------------------------------------------------------------
 
 		return () => {
@@ -303,6 +200,118 @@ function MapGL() {
     // 	}
 	// }, [])
 
+
+	function handleOnLoad() {
+		
+		console.log("[Map] Adding source and layers to the map...");
+	
+		if (mapRef.current?.getSource('my-pointdata-source')) {
+			mapRef.current?.removeLayer('circle-layer');
+			mapRef.current?.removeLayer('symbol-layer');
+			mapRef.current?.removeSource('my-pointdata-source');
+		}
+		mapRef.current?.removeInteraction('click-on-symbols');
+
+		mapRef.current?.addSource('my-pointdata-source', {
+			'type': 'geojson',
+			'data': myGeojsonData as FeatureCollection
+		});
+
+		if (appStatus === 'prezzi') {
+			mapRef.current?.addLayer({
+				'id': 'circle-layer',
+				'type': 'circle',
+				'source': 'my-pointdata-source',
+				'paint': {
+					"circle-radius": [
+						"interpolate", ["linear"], ["zoom"],
+						7, 1,
+						// zoom is 5 (or less) -> circle radius will be 1px
+						12, 3,
+						// zoom is 10 (or greater) -> circle radius will be 5px
+						15, 10,
+						// 15, ["get", "weight"]
+					],
+					'circle-color': [
+						'interpolate',
+						['linear'],
+						['get', 'alarmed'],
+						0, '#666666',
+						1, '#ff0000'
+					]
+				}
+			});
+		}
+		else {
+			mapRef.current?.addLayer({
+				'id': 'circle-layer',
+				'type': 'circle',
+				'source': 'my-pointdata-source',
+				'paint': {
+					"circle-radius": [
+						"interpolate", ["linear"], ["zoom"],
+						7, 1,
+						// zoom is 5 (or less) -> circle radius will be 1px
+						12, 3,
+						// zoom is 10 (or greater) -> circle radius will be 5px
+						15, 10,
+						// 15, ["get", "weight"]
+					],
+					'circle-color': [
+						'interpolate',
+						['linear'],
+						['get', 'weight'],
+						0, '#666666',
+						10, '#cccccc',
+						20, '#ffff00',
+						30, '#ff6600',
+						40, '#ff3300',
+						50, '#ff0000'
+					]
+				}
+			});
+		}
+
+
+		mapRef.current?.addLayer({
+			'id': 'symbol-layer',
+			'type': 'symbol',
+			'source': 'my-pointdata-source',
+			minzoom: 12,
+			maxzoom: 20,
+			layout: {
+				// Set the label content to the
+				// feature's `title` property
+				'text-field': ['get', 'title'],
+				'text-anchor': 'bottom',
+				'text-size': 14
+			},
+			paint: {
+				'text-color': '#ffffff',
+				'text-halo-color': '#333333',
+				'text-halo-width': 1,
+				'text-translate': [0, -8],
+			}
+		});
+
+		mapRef.current?.addInteraction(
+			'click-on-symbols', {
+				type: 'click',
+				target: {
+					layerId: 'symbol-layer'
+				},
+				handler: ({ feature }) => {
+					if (feature?.properties.data) {
+						let data = JSON.parse(feature?.properties.data as string) as ImpiantoMarker;
+						console.log('Clicked on marker: ' + feature?.properties.data);
+
+						selectedImpianto?.onSelectImpianto(data);
+					}
+				}
+			}
+		);
+	}
+
 	function updateMarkerVisibility() {
 		const zoom = mapRef.current.getZoom();
 		console.log("[Map] zoom: " + zoom)
@@ -314,8 +323,18 @@ function MapGL() {
 		});
 	}
 
+	function toggleMapStyle() {
+		styleIndex++;
+		if (styleIndex == mapStyles.length) styleIndex = 0;
+		mapRef.current.setStyle(mapStyles[styleIndex]);
+		handleOnLoad();
+	}
 
-	return (<div id='map-container' ref={mapContainerRef} />)
+	return (
+		<div id='map-container' ref={mapContainerRef}>
+			<Button className='absolute bottom-6 right-1 z-40 border-1 border-red' onClick={toggleMapStyle}>Map Style</Button>
+		</div>
+	)
 }
 
 export default MapGL
