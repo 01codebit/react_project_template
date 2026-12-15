@@ -1,11 +1,10 @@
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, useContext } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
 import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
-import PanelsLayer from './carburanti/layers/PanelsLayer';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
@@ -16,11 +15,14 @@ const mapStyle = 'mapbox://styles/mapbox/dark-v11';
 
 const appStatus = 'prezzi';
 
+import { SelectedImpianto } from '@/App';
 
 function MapGL() {
 	
 	const mapRef = useRef<mapboxgl.Map>(null!);
 	const mapContainerRef = useRef<HTMLDivElement | null>(null)
+
+	const selectedImpianto = useContext(SelectedImpianto);
 
 	const startingZoom = 6;
 
@@ -233,7 +235,7 @@ function MapGL() {
 										console.log('Clicked on marker: ' + feature?.properties.data);
 										// handle the click event, e.g., show a popup or highlight the feature
 										// TODO ...
-										PanelsLayer.prototype.addChild(data);
+										selectedImpianto?.onSelectImpianto(data);
 									}
 								}
 							});
