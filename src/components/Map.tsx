@@ -12,9 +12,15 @@ import { Button } from './ui/button';
 const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
 
 const mapStyles = [
-	'mapbox://styles/mapbox/standard',
+	'mapbox://styles/mapbox/dark-v11',
 	'mapbox://styles/mapbox/light-v11',
-	'mapbox://styles/mapbox/dark-v11'
+	'mapbox://styles/mapbox/standard'
+];
+
+const textColors = [
+	{text: '#ffffff', halo: '#000000'},
+	{text: '#000000', halo: '#ffffff'},
+	{text: '#000000', halo: '#ffffff'},
 ];
 
 const appStatus = 'prezzi';
@@ -158,15 +164,19 @@ function MapGL() {
 			}
 		});
 
-		mapRef.current?.on('load', function () {
-			handleOnLoad();
+		mapRef.current?.on('load', () => {
+			addLayers();
 		});
 
-		mapRef.current.on('zoom', function () {
+		mapRef.current.on('zoom', () => {
 			// updateMarkerVisibility();
 			// console.log('[Map] zoom: ' + mapRef?.current.getZoom());
 		});
 
+		// Add source and layer whenever base style is loaded
+    	mapRef.current?.on('style.load', () => {
+			addLayers();
+    	});
 
 		// Terrain ----------------------------------------------------------------------------
 /*
@@ -201,7 +211,7 @@ function MapGL() {
 	// }, [])
 
 
-	function handleOnLoad() {
+	function addLayers() {
 		
 		console.log("[Map] Adding source and layers to the map...");
 	
@@ -287,8 +297,8 @@ function MapGL() {
 				'text-size': 14
 			},
 			paint: {
-				'text-color': '#ffffff',
-				'text-halo-color': '#333333',
+				'text-color': textColors[styleIndex].text,
+				'text-halo-color': textColors[styleIndex].halo,
 				'text-halo-width': 1,
 				'text-translate': [0, -8],
 			}
@@ -327,7 +337,6 @@ function MapGL() {
 		styleIndex++;
 		if (styleIndex == mapStyles.length) styleIndex = 0;
 		mapRef.current.setStyle(mapStyles[styleIndex]);
-		handleOnLoad();
 	}
 
 	return (
