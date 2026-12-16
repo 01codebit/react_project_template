@@ -11,18 +11,36 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { useRef, useContext } from 'react'
+import { useRef, useContext, useEffect, useState } from 'react'
 import Draggable from 'react-draggable'
 
-import { SelectedImpianto } from "../AppContext"
+import { SelectedImpianto, ContextData } from "../AppContext"
+import type { Impianto } from "../model/Impianto"
 
 export default function InfoPanel() {
 	const nodeRef = useRef(null);
 	const target = useContext(SelectedImpianto);
+	const contextData = useContext(ContextData);
 
 	function handleExit() {
 		target?.onSelectImpianto(null);
 	}
+
+	const [markerData, setMarkerData] = useState<Impianto | null>(null);
+
+
+	useEffect(() => {
+		if (target) {
+			let k = contextData?.impianti?.find(x => target.currentSelectedImpianto?.IdImpianto == x._id.toString())
+			if (k) {
+				console.log("[InfoPanel] found k: " + JSON.stringify(k));
+				setMarkerData(k);
+			}
+			else {
+				console.log("[InfoPanel] impianto not found! (id: " + target.currentSelectedImpianto?.IdImpianto + ")");
+			}
+		}
+	})
 
 	return (
 		<>
@@ -31,7 +49,7 @@ export default function InfoPanel() {
 				<CardHeader className={undefined}>
 					<CardTitle className={undefined}>{target?.currentSelectedImpianto?.IdImpianto}</CardTitle>
 					<CardDescription className={undefined}>
-						{target?.currentSelectedImpianto?.CodiceDitta}
+						{markerData?.Nome}
 					</CardDescription>
 					<CardAction className={undefined}>
 							<Button className={undefined} onClick={handleExit}>Close</Button>

@@ -14,7 +14,7 @@ const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/ma
 const mapStyles = [
 	'mapbox://styles/mapbox/dark-v11',
 	'mapbox://styles/mapbox/light-v11',
-	'mapbox://styles/mapbox/standard'
+	'mapbox://styles/mapbox/standard',
 ];
 
 const textColors = [
@@ -34,6 +34,7 @@ function MapGL() {
 	const selectedImpianto = useContext(SelectedImpianto);
 
 	const startingZoom = 6;
+	const terrainEnabled = false;
 	let styleIndex = 0;
 
 	let [markers, setMarkers] = useState<ImpiantoMarker[]>([]);
@@ -47,8 +48,8 @@ function MapGL() {
 		axios.get(markersEndpoint)
 			.then(response => {
 				
-				console.log("[Map] first marker: " + response.data.response[0]);
 				let marks = markers;
+				marks.length = 0;
 				let alarmed = 0;
 				let ggNoData: number[] = [];
 				for (let i = 0; i < 12; i++) ggNoData[i] = 0;
@@ -89,9 +90,7 @@ function MapGL() {
 
 				setMarkers(marks);
 
-				console.log("[Map] Markers data: ", marks.length + " (alarmed: " + alarmed + ")");
-				console.log("[Map] GgNoData: ", ggNoData);
-				console.log("[Map] Markers status: ", markers.length);
+				console.log("[Map] Markers count: ", marks.length + " (alarmed: " + alarmed + ")");
 
 				if (markers.length > 0) {
 					// // create a custom marker element
@@ -155,17 +154,12 @@ function MapGL() {
 			center: [12.5, 42.00], // starting position [lng, lat]. Note that lat must be set between -90 and 90
 			zoom: startingZoom, // starting zoom
 			pitch: 50,
-			// style: 'mapbox://styles/mapbox/standard-satellite',
 			style: mapStyles[styleIndex],
 			config: {
 				basemap: {
 					font: "Roboto Mono"
 				}
 			}
-		});
-
-		mapRef.current?.on('load', () => {
-			addLayers();
 		});
 
 		mapRef.current.on('zoom', () => {
@@ -178,22 +172,6 @@ function MapGL() {
 			addLayers();
     	});
 
-		// Terrain ----------------------------------------------------------------------------
-/*
-		if (mapRef.current) {
-			mapRef.current.on('style.load', () => {
-				mapRef.current.addSource('mapbox-dem', {
-					type: 'raster-dem',
-					url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-					tileSize: 512,
-					maxzoom: 14
-				});
-				mapRef.current.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 });
-			});
-		}
-*/
-		// ------------------------------------------------------------------------------------
-
 		return () => {
       		mapRef.current?.remove()
     	}
@@ -205,107 +183,102 @@ function MapGL() {
 	// 	.setLngLat([12.5, 42.00])
 	// 	.addTo(mapRef.current!);
 
-    // 	return () => {
-    //   		mapRef.current?.remove()
-    // 	}
-	// }, [])
-
-
 	function addLayers() {
 		
-		console.log("[Map] Adding source and layers to the map...");
+		// console.log("[Map] Adding source and layers to the map... " + JSON.stringify(myGeojsonData));
 	
-		if (mapRef.current?.getSource('my-pointdata-source')) {
-			mapRef.current?.removeLayer('circle-layer');
-			mapRef.current?.removeLayer('symbol-layer');
-			mapRef.current?.removeSource('my-pointdata-source');
-		}
-		mapRef.current?.removeInteraction('click-on-symbols');
+		if (myGeojsonData as FeatureCollection) {
 
-		mapRef.current?.addSource('my-pointdata-source', {
-			'type': 'geojson',
-			'data': myGeojsonData as FeatureCollection
-		});
-
-		if (appStatus === 'prezzi') {
-			mapRef.current?.addLayer({
-				'id': 'circle-layer',
-				'type': 'circle',
-				'source': 'my-pointdata-source',
-				'paint': {
-					"circle-radius": [
-						"interpolate", ["linear"], ["zoom"],
-						7, 1,
-						// zoom is 5 (or less) -> circle radius will be 1px
-						12, 3,
-						// zoom is 10 (or greater) -> circle radius will be 5px
-						15, 10,
-						// 15, ["get", "weight"]
-					],
-					'circle-color': [
-						'interpolate',
-						['linear'],
-						['get', 'alarmed'],
-						0, '#666666',
-						1, '#ff0000'
-					]
-				}
-			});
-		}
-		else {
-			mapRef.current?.addLayer({
-				'id': 'circle-layer',
-				'type': 'circle',
-				'source': 'my-pointdata-source',
-				'paint': {
-					"circle-radius": [
-						"interpolate", ["linear"], ["zoom"],
-						7, 1,
-						// zoom is 5 (or less) -> circle radius will be 1px
-						12, 3,
-						// zoom is 10 (or greater) -> circle radius will be 5px
-						15, 10,
-						// 15, ["get", "weight"]
-					],
-					'circle-color': [
-						'interpolate',
-						['linear'],
-						['get', 'weight'],
-						0, '#666666',
-						10, '#cccccc',
-						20, '#ffff00',
-						30, '#ff6600',
-						40, '#ff3300',
-						50, '#ff0000'
-					]
-				}
-			});
-		}
-
-
-		mapRef.current?.addLayer({
-			'id': 'symbol-layer',
-			'type': 'symbol',
-			'source': 'my-pointdata-source',
-			minzoom: 12,
-			maxzoom: 20,
-			layout: {
-				// Set the label content to the
-				// feature's `title` property
-				'text-field': ['get', 'title'],
-				'text-anchor': 'bottom',
-				'text-size': 14
-			},
-			paint: {
-				'text-color': textColors[styleIndex].text,
-				'text-halo-color': textColors[styleIndex].halo,
-				'text-halo-width': 1,
-				'text-translate': [0, -8],
+			if (mapRef.current?.getSource('my-pointdata-source')) {
+				mapRef.current?.removeLayer('circle-layer');
+				mapRef.current?.removeLayer('symbol-layer');
+				mapRef.current?.removeSource('my-pointdata-source');
 			}
-		});
+			mapRef.current?.removeInteraction('click-on-symbols');
 
-		mapRef.current?.addInteraction(
-			'click-on-symbols', {
+			mapRef.current?.addSource('my-pointdata-source', {
+				'type': 'geojson',
+				'data': myGeojsonData as FeatureCollection
+			});
+
+			if (appStatus === 'prezzi') {
+				mapRef.current?.addLayer({
+					'id': 'circle-layer',
+					'type': 'circle',
+					'source': 'my-pointdata-source',
+					'paint': {
+						"circle-radius": [
+							"interpolate", ["linear"], ["zoom"],
+							7, 1,
+							// zoom is 5 (or less) -> circle radius will be 1px
+							12, 3,
+							// zoom is 10 (or greater) -> circle radius will be 5px
+							15, 10,
+							// 15, ["get", "weight"]
+						],
+						'circle-color': [
+							'interpolate',
+							['linear'],
+							['get', 'alarmed'],
+							0, '#666666',
+							1, '#ff0000'
+						]
+					}
+				});
+			}
+			else {
+				mapRef.current?.addLayer({
+					'id': 'circle-layer',
+					'type': 'circle',
+					'source': 'my-pointdata-source',
+					'paint': {
+						"circle-radius": [
+							"interpolate", ["linear"], ["zoom"],
+							7, 1,
+							// zoom is 5 (or less) -> circle radius will be 1px
+							12, 3,
+							// zoom is 10 (or greater) -> circle radius will be 5px
+							15, 10,
+							// 15, ["get", "weight"]
+						],
+						'circle-color': [
+							'interpolate',
+							['linear'],
+							['get', 'weight'],
+							0, '#666666',
+							10, '#cccccc',
+							20, '#ffff00',
+							30, '#ff6600',
+							40, '#ff3300',
+							50, '#ff0000'
+						]
+					}
+				});
+			}
+
+			mapRef.current?.addLayer({
+				'id': 'symbol-layer',
+				'type': 'symbol',
+				'source': 'my-pointdata-source',
+				minzoom: 12,
+				maxzoom: 20,
+				layout: {
+					// Set the label content to the
+					// feature's `title` property
+					'text-field': ['get', 'title'],
+					'text-anchor': 'bottom',
+					'text-size': 14
+				},
+				paint: {
+					'text-color': textColors[styleIndex].text,
+					'text-halo-color': textColors[styleIndex].halo,
+					'text-halo-width': 1,
+					'text-translate': [0, -8],
+				}
+			});
+
+			mapRef.current?.addInteraction(
+				'click-on-symbols', {
 				type: 'click',
 				target: {
 					layerId: 'symbol-layer'
@@ -319,8 +292,25 @@ function MapGL() {
 					}
 				}
 			}
-		);
+			);
+		}
+
+		if (terrainEnabled) {
+			addTerrain();
+		}
 	}
+
+	function addTerrain() {
+		mapRef.current.addSource('mapbox-dem', {
+			type: 'raster-dem',
+			url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+			tileSize: 512,
+			maxzoom: 14
+		});
+		
+		mapRef.current.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 });
+	}
+
 
 	function updateMarkerVisibility() {
 		const zoom = mapRef.current.getZoom();

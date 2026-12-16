@@ -4,9 +4,14 @@ import MapGL from './components/Map'
 import UILayer from './components/carburanti/layers/UILayer'
 import PanelsLayer from './components/carburanti/layers/PanelsLayer'
 import { AppContext } from './components/carburanti/AppContext'
-import { Button } from './components/ui/button'
+import { useEffect } from 'react'
 
 function App() {
+
+	useEffect(() => {
+		console.log("[App] initialization...");
+	});
+
 	return (
 		<AppContext>
 			<MapGL />
