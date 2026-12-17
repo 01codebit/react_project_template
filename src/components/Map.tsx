@@ -34,6 +34,9 @@ function MapGL() {
 	const selectedImpianto = useContext(SelectedImpianto);
 
 	const startingZoom = 6;
+	const startingCenter = [12.5, 42.00];
+	const startingPitch = 50;
+
 	const terrainEnabled = false;
 	let styleIndex = 0;
 
@@ -85,7 +88,7 @@ function MapGL() {
 
 					if (x.Alarmed > 0) alarmed++;
 					
-					ggNoData[x.GgNoData%10]++;
+					ggNoData[x.GgNoData % 10]++;
 				});
 
 				setMarkers(marks);
@@ -151,9 +154,9 @@ function MapGL() {
 		mapRef.current = new mapboxgl.Map({
 			accessToken: import.meta.env.VITE_MAPBOX_TOKEN,
 			container: mapContainerRef.current!,
-			center: [12.5, 42.00], // starting position [lng, lat]. Note that lat must be set between -90 and 90
+			center: [startingCenter[0], startingCenter[1]], // starting position [lng, lat]. Note that lat must be set between -90 and 90
 			zoom: startingZoom, // starting zoom
-			pitch: 50,
+			pitch: startingPitch,
 			style: mapStyles[styleIndex],
 			config: {
 				basemap: {
@@ -168,13 +171,13 @@ function MapGL() {
 		});
 
 		// Add source and layer whenever base style is loaded
-    	mapRef.current?.on('style.load', () => {
+		mapRef.current?.on('style.load', () => {
 			addLayers();
-    	});
+		});
 
 		return () => {
-      		mapRef.current?.remove()
-    	}
+			mapRef.current?.remove()
+		}
 	}, []);
 
 	// const marker = new mapboxgl.Marker({
@@ -329,9 +332,26 @@ function MapGL() {
 		mapRef.current.setStyle(mapStyles[styleIndex]);
 	}
 
+	function resetMap() {
+		mapRef.current.flyTo({
+			center: [startingCenter[0], startingCenter[1]],
+			zoom: startingZoom,
+			pitch: startingPitch,
+			bearing: 0,
+			speed: 2.0,
+			curve: 1,
+			easing(t) {
+				return t;
+			}
+		});
+	}
+
 	return (
 		<div id='map-container' ref={mapContainerRef}>
-			<Button className='absolute bottom-6 right-1 z-40 border-1 border-red' onClick={toggleMapStyle}>Map Style</Button>
+			<div className="absolute bottom-6 right-1 z-40">
+				<Button className='border-1 border-red' onClick={resetMap}>Map Reset</Button>
+				<Button className='border-1 border-red' onClick={toggleMapStyle}>Map Style</Button>
+			</div>
 		</div>
 	)
 }

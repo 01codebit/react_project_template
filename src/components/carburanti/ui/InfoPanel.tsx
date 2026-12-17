@@ -45,10 +45,10 @@ export default function InfoPanel() {
 	return (
 		<>
 			{ target?.currentSelectedImpianto && <Draggable bounds="parent" nodeRef={nodeRef}>
-			<Card className="w-full max-w-sm absolute top-1/2 left-1/2 pointer-events-auto" ref={nodeRef}>
+			<Card className="w-full max-w-sm absolute top-1/2 left-1/2 pointer-events-auto bg-gray-600/30 hover:bg-gray-800" ref={nodeRef}>
 				<CardHeader className={undefined}>
 					<CardTitle className={undefined}>{markerData?.Nome}
-						<div className={undefined}>{target?.currentSelectedImpianto?.IdImpianto}</div>
+						<div className='font-size-s'>{target?.currentSelectedImpianto?.IdImpianto}</div>
 					</CardTitle>
 					<CardDescription className={undefined}>
 						{markerData?.Indirizzo}
@@ -57,7 +57,9 @@ export default function InfoPanel() {
 							<Button className={undefined} onClick={handleExit}>X</Button>
 					</CardAction>
 				</CardHeader>
-				<CardContent className={undefined}>
+					<CardContent className={undefined}>
+						<div>Prezzi</div>
+						<div>Storico</div>
 				</CardContent>
 			</Card>
 			</Draggable>}
