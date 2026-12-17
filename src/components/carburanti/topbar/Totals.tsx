@@ -19,25 +19,25 @@ export default function Totals() {
     }, []);
 
     return (
-        <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-300 rounded-lg px-4 py-1 bg-gray-100 ml-4 mt-4">
-          <div className="grid grid-rows-3 grid-cols-2 gap-1 content-center">
-            <span className="text-xs font-bold font-sans text-gray-700">IMPIANTI</span>
-            <span className="text-left text-xs text-red-600 font-bold">{totals?.TotaliAlarmed}</span>
-            <span className="text-left text-xs text-black">{totals?.Totali}</span>
-          <div className="flex gap-2 content-center">
-              <div className="w-2 h-2 border-red-600 
+        <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-900 rounded-xs px-4 py-1 ml-4 mt-4 bg-gradient-to-b from-gray-700/70 to-gray-900/70">
+          	<div className="grid grid-rows-2 grid-cols-2 gap-1 content-center">
+				<span className="text-md font-bold font-sans text-black">IMPIANTI</span>
+            	<span className="m-1 text-left text-xs text-red-600 font-bold">{totals?.TotaliAlarmed}</span>
+            	<span className="text-left text-md text-black">{totals?.Totali}</span>
+				<div className="m-1 flex gap-2 content-center">
+            		<div className="w-2 h-2 border-red-600 
                         border-r-2 border-b-2 transform 
                         rotate-45">
-              </div>
-              <div className="text-left text-xs text-red-600">{totals?.AlarmedDown}</div>
-              <div className="w-2 h-2 border-red-600 
+            		</div>
+            		<div className="text-left text-xs text-red-600">{totals?.AlarmedDown}</div>
+            		<div className="w-2 h-2 border-red-600 
                         border-r-2 border-b-2 transform 
                         rotate-225 border-green-600
                         translate-y-1">
-              </div>
-            <div className="text-left text-xs text-red-600">{totals?.AlarmedUp}</div>
-            </div>
-          </div>
+            		</div>
+        			<div className="text-left text-xs text-red-600">{totals?.AlarmedUp}</div>
+            	</div>
+        	</div>
         </div>
     )
 }
