@@ -1,8 +1,8 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ImpiantoMarker } from './model/ImpiantoMarker';
+import type { ImpiantoMarker } from '../model/ImpiantoMarker';
 import axios from 'axios';
-import type { Impianto } from './model/Impianto';
-import type { PeriodoValidita } from './model/PeriodoValidita';
+import type { Impianto } from '../model/Impianto';
+import type { PeriodoValidita } from '../model/PeriodoValidita';
 
 // export interface SelectedImpiantoContext {
 // 	currentSelectedImpianto: ImpiantoMarker | null;

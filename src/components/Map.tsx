@@ -5,7 +5,7 @@ import axios from 'axios'
 import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
-import { SelectedImpianto } from './carburanti/AppContext';
+import { SelectedImpianto } from './carburanti/context/AppContext';
 import { Button } from './ui/button';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
