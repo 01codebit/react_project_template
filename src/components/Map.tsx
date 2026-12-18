@@ -1,3 +1,5 @@
+import '@/style/map.css'
+
 import { useRef, useEffect, useState, useContext } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -21,6 +23,12 @@ const textColors = [
 	{text: '#ffffff', halo: '#000000'},
 	{text: '#000000', halo: '#ffffff'},
 	{text: '#000000', halo: '#ffffff'},
+];
+
+const circleColors = [
+	{normal: '#ffffff', alarmed: '#ff0000'},
+	{normal: '#666666', alarmed: '#ff0000'},
+	{normal: '#666666', alarmed: '#ff0000'}
 ];
 
 const appStatus = 'prezzi';
@@ -180,11 +188,27 @@ function MapGL() {
 		}
 	}, []);
 
-	// const marker = new mapboxgl.Marker({
-	// 	color: "#FF0000",
-	// })
-	// 	.setLngLat([12.5, 42.00])
-	// 	.addTo(mapRef.current!);
+
+	function addAlarmedHighlight() {
+
+		for(const element of markers) {
+			let m = element;
+			if(m.Alarmed) {
+				const el = document.createElement('div');
+				el.className = 'alarmed-marker';
+				// const marker = new mapboxgl.Marker({
+				// 	color: "#FF0000",
+				// 	element: el
+				// })
+				const marker = new mapboxgl.Marker({
+					anchor: 'bottom',
+					element: el
+				})
+				.setLngLat([m.Longitudine, m.Latitudine])
+				.addTo(mapRef.current!);
+			}
+		}
+	}
 
 	function addLayers() {
 		
@@ -223,8 +247,8 @@ function MapGL() {
 							'interpolate',
 							['linear'],
 							['get', 'alarmed'],
-							0, '#666666',
-							1, '#ff0000'
+							0, circleColors[styleIndex].normal,
+							1, circleColors[styleIndex].alarmed
 						]
 					}
 				});
@@ -270,13 +294,14 @@ function MapGL() {
 					// feature's `title` property
 					'text-field': ['get', 'title'],
 					'text-anchor': 'bottom',
-					'text-size': 14
+					'text-size': 14,
+					"symbol-z-order": "auto"
 				},
 				paint: {
 					'text-color': textColors[styleIndex].text,
 					'text-halo-color': textColors[styleIndex].halo,
 					'text-halo-width': 1,
-					'text-translate': [0, -8],
+					'text-translate': [0, -8]
 				}
 			});
 
@@ -301,6 +326,15 @@ function MapGL() {
 		if (terrainEnabled) {
 			addTerrain();
 		}
+
+		addAlarmedHighlight();
+
+		const nav = new mapboxgl.NavigationControl({
+    		visualizePitch: true,
+			showCompass: true,
+			showZoom: true
+		});
+		mapRef.current?.addControl(nav, 'bottom-right');
 	}
 
 	function addTerrain() {
@@ -348,7 +382,7 @@ function MapGL() {
 
 	return (
 		<div id='map-container' ref={mapContainerRef}>
-			<div className="absolute bottom-6 right-1 z-40">
+			<div className="absolute bottom-6 right-15 z-40">
 				<Button className='border-1 border-red' onClick={resetMap}>Map Reset</Button>
 				<Button className='border-1 border-red' onClick={toggleMapStyle}>Map Style</Button>
 			</div>
@@ -357,28 +391,3 @@ function MapGL() {
 }
 
 export default MapGL
-
-
-function ConvertDataToGeoJSON(markers: Impianto[]) {
-	let features: any[] = [];
-	for (const element of markers) {
-		const markerData = element;
-		features.push({
-			'type': 'Feature',
-			'geometry': {
-				'type': 'Point',
-				'coordinates': [markerData.Coordinate.coordinates[0], markerData.Coordinate.coordinates[1]]
-			},
-			'properties': {
-				'title': markerData.Nome
-			}
-		});
-	}
-
-	const myGeojsonData = {
-		'type': 'FeatureCollection',
-		'features': features
-	};
-
-	return myGeojsonData;
-}
