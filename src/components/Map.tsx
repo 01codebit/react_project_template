@@ -183,6 +183,18 @@ function MapGL() {
 			addLayers();
 		});
 
+		// Add source and layer whenever map is loaded
+		mapRef.current?.on('load', () => {
+			addLayers();
+		});
+
+		const nav = new mapboxgl.NavigationControl({
+    		visualizePitch: true,
+			showCompass: true,
+			showZoom: true
+		});
+		mapRef.current?.addControl(nav, 'bottom-right');
+
 		return () => {
 			mapRef.current?.remove()
 		}
@@ -328,13 +340,6 @@ function MapGL() {
 		}
 
 		addAlarmedHighlight();
-
-		const nav = new mapboxgl.NavigationControl({
-    		visualizePitch: true,
-			showCompass: true,
-			showZoom: true
-		});
-		mapRef.current?.addControl(nav, 'bottom-right');
 	}
 
 	function addTerrain() {
@@ -367,10 +372,14 @@ function MapGL() {
 	}
 
 	function resetMap() {
+		goTo(startingCenter[0], startingCenter[1], startingZoom, startingPitch);
+	}
+
+	function goTo(lng: number, lat: number, zoom: number | null, pitch: number | null) {
 		mapRef.current.flyTo({
-			center: [startingCenter[0], startingCenter[1]],
-			zoom: startingZoom,
-			pitch: startingPitch,
+			center: [lng, lat],
+			zoom: zoom ?? startingZoom,
+			pitch: pitch ?? startingPitch,
 			bearing: 0,
 			speed: 2.0,
 			curve: 1,

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ImpiantoMarker } from '../model/ImpiantoMarker';
-import axios from 'axios';
 import type { Impianto } from '../model/Impianto';
 import type { PeriodoValidita } from '../model/PeriodoValidita';
+import { getData, getDataList } from '../service/Utils';
 
 // export interface SelectedImpiantoContext {
 // 	currentSelectedImpianto: ImpiantoMarker | null;
@@ -77,46 +77,4 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 			</SelectedImpianto>
 		</ContextData>
 	)
-}
-
-function getDataList<T>(endpoint: string) : Promise<T[]> {
-	
-	let results: T[] = [];
-
-	return new Promise(resolve => {
-		axios.get(endpoint)
-			.then(response => {
-				response.data.response.map((element: T) => {
-					results.push(element);
-				});
-
-				console.log('[AppContext] parsed ' + results.length + ' results.');
-			})
-			.catch(error => {
-				console.error('[AppContext] error fetching data from endpoint: \'' + endpoint + '\' - ERROR: ', error);
-			})
-			.finally(() => {
-				resolve(results);
-			})
-	});
-}
-
-function getData<T>(endpoint: string) : Promise<T> {
-	
-	let result: T;
-
-	return new Promise(resolve => {
-		axios.get(endpoint)
-			.then(response => {
-				response.data.response.map((element: T) => {
-					result = element;
-				});
-			})
-			.catch(error => {
-				console.error('[AppContext] error fetching data from endpoint: \'' + endpoint + '\' - ERROR: ', error);
-			})
-			.finally(() => {
-				resolve(result);
-			})
-	});
 }
