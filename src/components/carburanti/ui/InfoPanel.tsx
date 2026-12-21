@@ -15,7 +15,7 @@ import { useRef, useContext, useEffect, useState } from 'react'
 import Draggable from 'react-draggable'
 
 import { SelectedImpianto, ContextData } from "../context/AppContext"
-import type { Impianto } from "../model/Impianto"
+import type Impianto from "../model/Impianto"
 
 export default function InfoPanel() {
 	const nodeRef = useRef(null);

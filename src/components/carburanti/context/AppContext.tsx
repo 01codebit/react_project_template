@@ -1,8 +1,10 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ImpiantoMarker } from '../model/ImpiantoMarker';
-import axios from 'axios';
-import type { Impianto } from '../model/Impianto';
-import type { PeriodoValidita } from '../model/PeriodoValidita';
+import { getData, getDataList } from '../rest_client/Utils';
+
+import type ImpiantoMarker from '../model/ImpiantoMarker';
+import type Impianto from '../model/Impianto';
+import type PeriodoValidita from '../model/PeriodoValidita';
+import type ContextDataContainer from './ContextDataContainer';
 
 // export interface SelectedImpiantoContext {
 // 	currentSelectedImpianto: ImpiantoMarker | null;
@@ -17,12 +19,7 @@ export const SelectedImpianto = createContext<{
 	onSelectImpianto: (target: ImpiantoMarker | null) => void;
 } | null>(null);
 
-export const ContextData = createContext<ContextDataObject | null>(null);
-
-class ContextDataObject {
-	impianti?: Impianto[];
-	periodoValidita?: PeriodoValidita;
-}
+export const ContextData = createContext<ContextDataContainer | null>(null);
 
 export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
@@ -32,7 +29,7 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 		setCurrentSelectedImpianto(target);
 	}, []);
 
-	const [contextData, setContextData] = useState<ContextDataObject | null>(null);
+	const [contextData, setContextData] = useState<ContextDataContainer | null>(null);
 
 	const selectedImpiantoContext = useMemo(() => ({
 			currentSelectedImpianto,
@@ -77,46 +74,4 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 			</SelectedImpianto>
 		</ContextData>
 	)
-}
-
-function getDataList<T>(endpoint: string) : Promise<T[]> {
-	
-	let results: T[] = [];
-
-	return new Promise(resolve => {
-		axios.get(endpoint)
-			.then(response => {
-				response.data.response.map((element: T) => {
-					results.push(element);
-				});
-
-				console.log('[AppContext] parsed ' + results.length + ' results.');
-			})
-			.catch(error => {
-				console.error('[AppContext] error fetching data from endpoint: \'' + endpoint + '\' - ERROR: ', error);
-			})
-			.finally(() => {
-				resolve(results);
-			})
-	});
-}
-
-function getData<T>(endpoint: string) : Promise<T> {
-	
-	let result: T;
-
-	return new Promise(resolve => {
-		axios.get(endpoint)
-			.then(response => {
-				response.data.response.map((element: T) => {
-					result = element;
-				});
-			})
-			.catch(error => {
-				console.error('[AppContext] error fetching data from endpoint: \'' + endpoint + '\' - ERROR: ', error);
-			})
-			.finally(() => {
-				resolve(result);
-			})
-	});
 }

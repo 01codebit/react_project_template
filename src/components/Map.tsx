@@ -2,9 +2,9 @@ import { useRef, useEffect, useState, useContext } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
 import axios from 'axios'
-import type { Impianto } from './carburanti/model/Impianto';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
-import { ImpiantoMarker } from './carburanti/model/ImpiantoMarker';
+import type Impianto from './carburanti/model/Impianto';
+import type ImpiantoMarker from './carburanti/model/ImpiantoMarker';
 import { SelectedImpianto } from './carburanti/context/AppContext';
 import { Button } from './ui/button';
 
@@ -31,14 +31,24 @@ function MapGL() {
 	const mapRef = useRef<mapboxgl.Map>(null!);
 	const mapContainerRef = useRef<HTMLDivElement | null>(null)
 
-	const selectedImpianto = useContext(SelectedImpianto);
-
 	const startingZoom = 6;
+	const focusZoom = 15;
 	const startingCenter = [12.5, 42.00];
 	const startingPitch = 50;
 
 	const terrainEnabled = false;
 	let styleIndex = 0;
+
+
+	const selectedImpianto = useContext(SelectedImpianto);
+//	const [selectedImpiantoState, setSelectedImpiantoState] = useState(selectedImpianto);
+
+	useEffect(() => {
+		goto(selectedImpianto?.currentSelectedImpianto?.Longitudine,
+			selectedImpianto?.currentSelectedImpianto?.Latitudine,
+			focusZoom);
+	}, [selectedImpianto]);
+
 
 	let [markers, setMarkers] = useState<ImpiantoMarker[]>([]);
 
@@ -333,10 +343,17 @@ function MapGL() {
 	}
 
 	function resetMap() {
+		goto(startingCenter[0], startingCenter[1]);
+	}
+
+	function goto(lng?: number, lat?: number, zoom?: number, pitch?: number) {
+
+		if (!lng || !lat) return;
+
 		mapRef.current.flyTo({
-			center: [startingCenter[0], startingCenter[1]],
-			zoom: startingZoom,
-			pitch: startingPitch,
+			center: [lng, lat],
+			zoom: zoom ?? startingZoom,
+			pitch: pitch ?? startingPitch,
 			bearing: 0,
 			speed: 2.0,
 			curve: 1,

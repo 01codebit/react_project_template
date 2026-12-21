@@ -1,4 +1,4 @@
-export class ImpiantoMarker {
+export default class ImpiantoMarker {
 	IdImpianto!: string;
 	CodiceDitta!: string;
 	IndicatoreAffidabilita!: number;

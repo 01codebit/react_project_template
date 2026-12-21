@@ -1,4 +1,4 @@
-export class Impianto {
+export default class Impianto {
     _id: number;
     Bandiera: string;
     CodiceComune: string;
