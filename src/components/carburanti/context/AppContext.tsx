@@ -1,7 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getData, getDataList } from '../rest_client/Utils';
 
-import type ImpiantoMarker from '../model/ImpiantoMarker';
 import type Impianto from '../model/Impianto';
 import type PeriodoValidita from '../model/PeriodoValidita';
 import type ContextDataContainer from './ContextDataContainer';
@@ -15,25 +14,25 @@ const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
 const timespanEndpoint = 'http://localhost:8080/v1/anagrafica/timespan.json'
 
 export const SelectedImpianto = createContext<{
-	currentSelectedImpianto: ImpiantoMarker | null;
-	onSelectImpianto: (target: ImpiantoMarker | null) => void;
+	currentId: string | null;
+	onSelect: (target: string | null) => void;
 } | null>(null);
 
 export const ContextData = createContext<ContextDataContainer | null>(null);
 
 export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
-	const [currentSelectedImpianto, setCurrentSelectedImpianto] = useState<ImpiantoMarker | null>(null);
+	const [currentSelectedImpianto, setCurrentSelectedImpianto] = useState<string | null>(null);
 
-	const onSelectImpianto = useCallback((target: ImpiantoMarker | null) => {
+	const onSelectImpianto = useCallback((target: string | null) => {
 		setCurrentSelectedImpianto(target);
 	}, []);
 
 	const [contextData, setContextData] = useState<ContextDataContainer | null>(null);
 
 	const selectedImpiantoContext = useMemo(() => ({
-			currentSelectedImpianto,
-			onSelectImpianto
+			currentId: currentSelectedImpianto,
+			onSelect: onSelectImpianto
 		}),
 		[currentSelectedImpianto, onSelectImpianto]
 	);

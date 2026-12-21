@@ -44,9 +44,8 @@ function MapGL() {
 //	const [selectedImpiantoState, setSelectedImpiantoState] = useState(selectedImpianto);
 
 	useEffect(() => {
-		goto(selectedImpianto?.currentSelectedImpianto?.Longitudine,
-			selectedImpianto?.currentSelectedImpianto?.Latitudine,
-			focusZoom);
+		if(selectedImpianto?.currentId)
+			gotoId(selectedImpianto?.currentId);
 	}, [selectedImpianto]);
 
 
@@ -301,7 +300,7 @@ function MapGL() {
 						let data = JSON.parse(feature?.properties.data as string) as ImpiantoMarker;
 						console.log('Clicked on marker: ' + feature?.properties.data);
 
-						selectedImpianto?.onSelectImpianto(data);
+						selectedImpianto?.onSelect(data.IdImpianto);
 					}
 				}
 			}
@@ -344,6 +343,13 @@ function MapGL() {
 
 	function resetMap() {
 		goto(startingCenter[0], startingCenter[1]);
+	}
+
+	function gotoId(id?: string) {
+		let i = markers.find((x) => x.IdImpianto == id);
+		if (i) {
+			goto(i.Longitudine, i.Latitudine, focusZoom);
+		}
 	}
 
 	function goto(lng?: number, lat?: number, zoom?: number, pitch?: number) {

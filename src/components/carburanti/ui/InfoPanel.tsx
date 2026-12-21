@@ -23,7 +23,7 @@ export default function InfoPanel() {
 	const contextData = useContext(ContextData);
 
 	function handleExit() {
-		target?.onSelectImpianto(null);
+		target?.onSelect(null);
 	}
 
 	const [markerData, setMarkerData] = useState<Impianto | null>(null);
@@ -31,24 +31,24 @@ export default function InfoPanel() {
 
 	useEffect(() => {
 		if (target) {
-			let k = contextData?.impianti?.find(x => target.currentSelectedImpianto?.IdImpianto == x._id.toString())
+			let k = contextData?.impianti?.find(x => target.currentId == x._id.toString())
 			if (k) {
 				console.log("[InfoPanel] found k: " + JSON.stringify(k));
 				setMarkerData(k);
 			}
 			else {
-				console.log("[InfoPanel] impianto not found! (id: " + target.currentSelectedImpianto?.IdImpianto + ")");
+				console.log("[InfoPanel] impianto not found! (id: " + target.currentId + ")");
 			}
 		}
 	})
 
 	return (
 		<>
-			{ target?.currentSelectedImpianto && <Draggable bounds="parent" nodeRef={nodeRef}>
+			{ target?.currentId && <Draggable bounds="parent" nodeRef={nodeRef}>
 			<Card className="w-full max-w-sm absolute top-1/2 left-1/2 pointer-events-auto border-1 border-gray-900 bg-gradient-to-b from-gray-700/70 to-gray-900/70 hover:bg-gray-800" ref={nodeRef}>
 				<CardHeader className={undefined}>
 					<CardTitle className={undefined}>{markerData?.Nome}
-						<div className='font-size-s'>{target?.currentSelectedImpianto?.IdImpianto}</div>
+						<div className='font-size-s'>{target?.currentId?.IdImpianto}</div>
 					</CardTitle>
 					<CardDescription className={undefined}>
 						{markerData?.Indirizzo}
