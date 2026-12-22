@@ -12,7 +12,7 @@ export default function FilterButton({name, values, totals}: Readonly<{name?: st
     }
 
     return (
-        <div className="flex flex-col gap-1 my-1 p-2 border-1 border-gray-900 rounded-xs bg-gradient-to-b from-gray-700/70 to-gray-900/70 rounded-mdhover:bg-gray-100 cursor-pointer">
+        <div className="flex flex-col gap-1 my-1 p-2 border-1 border-gray-900 rounded-xs bg-gradient-to-b from-gray-700/90 to-gray-900/90 rounded-mdhover:bg-gray-100 cursor-pointer">
             <div className="mx-1 font-features-['smcp'] font-bold">{name?.toUpperCase() || "FILTER"}</div>
             <div className="mx-1 flex flex-col gap-1">
                 {values?.map((value, index) => (

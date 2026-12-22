@@ -96,12 +96,13 @@ export default function TopList() {
     }, []);
 
     return (
-        <div className="h-[300px] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-black">
+        <div className="h-[60vh] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-black">
 			{topErogatori?.map((t) => (
-				<div key={t._id} className="mb-2 w-full text-xs font-bold font-sans text-gray-700 px-5 mb-2 bg-sky-500">{t.MeseAnno} - {t.FasciaAllarme}
-                {t.Erogatori?.map((e) => (
-                    <TopListItem key={e._id} erogatore={e} />
-                ))}
+				<div key={t._id} className="px-2 m-0 w-full bg-gradient-to-b from-gray-700/90 to-gray-900/90">
+                <div className="py-2 text-xs font-bold font-sans text-gray-300">{t.MeseAnno} - {t.FasciaAllarme}</div>
+					{t.Erogatori?.map((e) => (
+                    	<TopListItem key={e._id} erogatore={e} />
+                	))}
                 </div>
             ))}
         </div>

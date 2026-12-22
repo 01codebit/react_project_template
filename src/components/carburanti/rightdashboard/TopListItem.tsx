@@ -25,14 +25,13 @@ export default function TopListItem({erogatore}: Readonly<{erogatore: Erogatore}
 
     return (
         <div onClick={() => gotoPoi(erogatore.IdImpianto)}>
-            <div className="w-full text-xs font-bold font-sans text-gray-700 px-5 mb-2 bg-sky-500 border-1 border-black">
+            <div className="w-full text-xs font-bold font-sans text-gray-500 px-5 py-2 mb-2 bg-gradient-to-b from-gray-700/90 to-gray-900/90 border-1 border-black">
                 <div>{erogatore.IdErogatore} - {erogatore.IdImpianto}</div>
                 <div>{erogatore.Bandiera}</div>
                 <div>{erogatore.Comune} ({erogatore.SiglaProvincia})</div>
                 <div>{erogatore.IsSelf ? 'Self' : 'Servito'}</div>
                 <div>{erogatore.TipoCarburante==0 ? 'Benzina' : 'Gasolio'}</div>
                 <div>{tipoImp}</div>
-
             </div>
         </div>
     )

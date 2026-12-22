@@ -82,7 +82,7 @@ export default function Totals() {
     }, []);
 
     return (
-        <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-900 rounded-xs px-4 py-1 ml-4 mt-4 bg-gradient-to-b from-gray-700/70 to-gray-900/70">
+        <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-900 rounded-xs px-4 py-1 ml-4 mt-4 bg-gradient-to-b from-gray-700/90 to-gray-900/90">
           	<div className="grid grid-rows-2 grid-cols-2 gap-1 content-center">
 				<span className="text-md font-bold font-sans text-black">IMPIANTI</span>
             	<span className="m-1 text-left text-xs text-red-600 font-bold">{totals?.TotaliAlarmed}</span>
