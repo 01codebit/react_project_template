@@ -1,0 +1,11 @@
+.alarmed-marker {
+    /* background-image: url('../assets/carb_icon.png'); */
+    /* background-size: cover; */
+	width: 8px;
+	height: 100px;
+	cursor: pointer;
+    /* transform: translateY(200px); */
+    background: linear-gradient(0deg, rgba(255, 0, 0, 1), rgba(255, 0, 0, 0.3), rgba(255, 0, 0, 0));
+    /* background: linear-gradient(0deg, red, yellow); */
+    transform: translate(0, 20px);
+}
