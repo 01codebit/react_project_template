@@ -5,13 +5,12 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css';
 import axios from 'axios'
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
-import type Impianto from './carburanti/model/Impianto';
 import type ImpiantoMarker from './carburanti/model/ImpiantoMarker';
 import { SelectedImpianto } from './carburanti/context/AppContext';
 import { Button } from './ui/button';
 
-//const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
-const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple.json';
+//const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti';
+const markersEndpoint = 'http://localhost:8080/v1/aggregati/comunale/impianti/marker/tuple';
 
 const mapStyles = [
 	'mapbox://styles/mapbox/dark-v11',
@@ -39,10 +38,10 @@ function MapGL() {
 	const mapRef = useRef<mapboxgl.Map>(null!);
 	const mapContainerRef = useRef<HTMLDivElement | null>(null)
 
-	const startingZoom = 6;
+	const startingZoom = 5.5;
 	const focusZoom = 15;
-	const startingCenter = [12.5, 42.00];
-	const startingPitch = 50;
+	const startingCenter = [12.5, 41.00];
+	const startingPitch = 40;
 
 	const terrainEnabled = false;
 	let styleIndex = 0;
@@ -65,7 +64,56 @@ function MapGL() {
 
 	useEffect(() => {
 
-		axios.get(markersEndpoint)
+		axios.post(markersEndpoint,
+{
+    "offset": 0,
+    "limit": 0,
+    "query": {
+        "meseVendita": {
+            "operator": "in",
+            "value": [
+                3
+            ]
+        },
+        "annoVendita": {
+            "operator": "in",
+            "value": [
+                2026
+            ]
+        },
+        "fascia": {
+            "operator": "in",
+            "value": [
+                1,
+                2
+            ]
+        },
+        "prezzo": {
+            "operator": "gte_range_lte",
+            "value": [
+                0.5,
+                2.5
+            ]
+        },
+        "sogliaInf": {
+            "operator": "lt",
+            "value": -25
+        },
+        "sogliaSup": {
+            "operator": "gt",
+            "value": 25
+        },
+        "ggNoData": {
+            "operator": "in",
+            "value": [
+                0,
+                1,
+                2
+            ]
+        }
+    }
+}
+		)
 			.then(response => {
 				
 				let marks = markers;

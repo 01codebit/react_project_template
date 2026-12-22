@@ -2,14 +2,77 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { ImpiantiStats } from '../model/ImpiantiStats'
 
-const endpoint = 'http://localhost:8080/v1/aggregati/comunale/count/impianti.json';
+const endpoint = 'http://localhost:8080/v1/aggregati/comunale/count/impianti';
 
 export default function Totals() {
 
     const [totals, setTotals] = useState<ImpiantiStats | null>(null);
 
     useEffect(() => {
-        axios.get(endpoint)
+		axios.post(endpoint, 
+			{
+				"offset": 0,
+				"limit": 0,
+				"query": {
+					"meseVendita": {
+						"operator": "in",
+						"value": [
+							1
+						]
+					},
+					"annoVendita": {
+						"operator": "in",
+						"value": [
+							2026
+						]
+					},
+					"isSelf": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"tipoCarburante": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"codiceTipoImpianto": {
+						"operator": "in",
+						"value": [
+							0,
+							1,
+							2
+						]
+					},
+					"fascia": {
+						"operator": "in",
+						"value": [
+							1,
+							2
+						]
+					},
+					"prezzo": {
+						"operator": "gte_range_lte",
+						"value": [
+							0.5,
+							2.5
+						]
+					},
+					"sogliaInf": {
+						"operator": "lt",
+						"value": -25
+					},
+					"sogliaSup": {
+						"operator": "gt",
+						"value": 25
+					}
+				}
+			}			
+		)
             .then(response => {
                 setTotals(response.data.response[0]);
             })

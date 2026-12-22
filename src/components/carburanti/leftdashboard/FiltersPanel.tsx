@@ -5,8 +5,8 @@ import { ErogatoriStats } from '../model/ErogatoriStats'
 
 import FilterButton from "./FilterButton";
 
-const erogatoriEndpoint = 'http://localhost:8080/v1/aggregati/comunale/count/erogatori.json';
-const impiantiEndpoint = 'http://localhost:8080/v1/aggregati/comunale/count/impianti.json';
+const erogatoriEndpoint = 'http://localhost:8080/v1/aggregati/comunale/count/erogatori';
+const impiantiEndpoint = 'http://localhost:8080/v1/aggregati/comunale/count/impianti';
 
 export default function FiltersPanel() {
 
@@ -14,7 +14,70 @@ export default function FiltersPanel() {
     const [erogatoriStats, setErogatoriStats] = useState<ErogatoriStats | null>(null);
     
     useEffect(() => {
-        axios.get(impiantiEndpoint)
+		axios.post(impiantiEndpoint,
+			{
+				"offset": 0,
+				"limit": 0,
+				"query": {
+					"meseVendita": {
+						"operator": "in",
+						"value": [
+							1
+						]
+					},
+					"annoVendita": {
+						"operator": "in",
+						"value": [
+							2026
+						]
+					},
+					"isSelf": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"tipoCarburante": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"codiceTipoImpianto": {
+						"operator": "in",
+						"value": [
+							0,
+							1,
+							2
+						]
+					},
+					"fascia": {
+						"operator": "in",
+						"value": [
+							1,
+							2
+						]
+					},
+					"prezzo": {
+						"operator": "gte_range_lte",
+						"value": [
+							0.5,
+							2.5
+						]
+					},
+					"sogliaInf": {
+						"operator": "lt",
+						"value": -25
+					},
+					"sogliaSup": {
+						"operator": "gt",
+						"value": 25
+					}
+				}
+			}
+		)
             .then(response => {
                 setTotals(response.data.response[0]);
             })
@@ -22,7 +85,48 @@ export default function FiltersPanel() {
                 console.error('Error fetching totals:', error);
             });
 
-        axios.get(erogatoriEndpoint)
+		axios.post(erogatoriEndpoint,
+			{
+				"offset": 0,
+				"limit": 0,
+				"query": {
+					"meseVendita": {
+						"operator": "in",
+						"value": [
+							1
+						]
+					},
+					"annoVendita": {
+						"operator": "in",
+						"value": [
+							2026
+						]
+					},
+					"fascia": {
+						"operator": "in",
+						"value": [
+							1,
+							2
+						]
+					},
+					"prezzo": {
+						"operator": "gte_range_lte",
+						"value": [
+							0.5,
+							2.5
+						]
+					},
+					"sogliaInf": {
+						"operator": "lt",
+						"value": -25
+					},
+					"sogliaSup": {
+						"operator": "gt",
+						"value": 25
+					}
+				}
+			}
+			)
             .then(response => {
                 setErogatoriStats(response.data.response[0]);
             })

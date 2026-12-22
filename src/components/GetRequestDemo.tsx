@@ -15,7 +15,7 @@ function getRequest() {
    axios
       // .get('http://api.carburanti.dev.white3.it/v1/client/configuration', {
       // .get('https://jsonplaceholder.typicode.com/posts', {
-      .get('http://localhost:8080/v1/aggregati/comunale/count/impianti.json', {
+      .get('http://localhost:8080/v1/aggregati/comunale/count/impianti', {
          timeout: 5000, // 5 seconds. See "Handling Timeouts" below for matching error handling
       })
       .then(function (response) {

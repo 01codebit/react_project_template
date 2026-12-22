@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { TopErogatori } from '../model/TopErogatori';
-import { getDataList } from '../service/Utils';
-import { Button } from '@/components/ui/button';
+import { getDataList, postDataList } from '../service/Utils';
 import TopListItem from './TopListItem';
 
-const endpoint = 'http://localhost:8080/v1/aggregati/comunale/erogatori/top.json';
+const endpoint = 'http://localhost:8080/v1/aggregati/comunale/erogatori/top';
 
 export default function TopList() {
 
@@ -14,8 +13,79 @@ export default function TopList() {
         async function callLoad() {
             console.log("[AppContext] initialization...");
 
+			const data = {
+				"offset": 0,
+				"limit": 0,
+				"query": {
+					"meseVendita": {
+						"operator": "in",
+						"value": [
+							3
+						]
+					},
+					"annoVendita": {
+						"operator": "in",
+						"value": [
+							2026
+						]
+					},
+					"isSelf": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"tipoCarburante": {
+						"operator": "in",
+						"value": [
+							0,
+							1
+						]
+					},
+					"codiceTipoImpianto": {
+						"operator": "in",
+						"value": [
+							0,
+							1,
+							2
+						]
+					},
+					"fascia": {
+						"operator": "in",
+						"value": [
+							1,
+							2
+						]
+					},
+					"prezzo": {
+						"operator": "gte_range_lte",
+						"value": [
+							0.5,
+							2.5
+						]
+					},
+					"sogliaInf": {
+						"operator": "lt",
+						"value": -25
+					},
+					"sogliaSup": {
+						"operator": "gt",
+						"value": 25
+					},
+					"ggNoData": {
+						"operator": "in",
+						"value": [
+							0,
+							1,
+							2
+						]
+					}
+				}
+			};
+
             let terog: TopErogatori[] = [];
-            terog = await getDataList<TopErogatori>(endpoint);
+            terog = await postDataList<TopErogatori>(endpoint, data);
             setTopErogatori(terog);
             console.log("[TopList] topErogatori: " + JSON.stringify(terog));
         }
@@ -24,10 +94,6 @@ export default function TopList() {
             .then((x) => console.log("Then: " + x))
             .catch(e => console.log("Catch error: " + e));
     }, []);
-
-    function gotoPoi(id:number) {
-        console.log("[TopList] goto impianto: " + id);
-    }
 
     return (
         <div className="h-[300px] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-black">

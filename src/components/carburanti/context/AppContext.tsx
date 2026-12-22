@@ -10,8 +10,8 @@ import type ContextDataContainer from './ContextDataContainer';
 // 	onSelectImpianto: (target: ImpiantoMarker) => void;
 // }
 
-const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti.json';
-const timespanEndpoint = 'http://localhost:8080/v1/anagrafica/timespan.json'
+const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti';
+const timespanEndpoint = 'http://localhost:8080/v1/anagrafica/timespan'
 
 export const SelectedImpianto = createContext<{
 	currentId: string | null;
