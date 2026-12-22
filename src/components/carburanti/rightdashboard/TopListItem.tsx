@@ -1,13 +1,18 @@
+import { useContext } from 'react';
 import type { Erogatore } from '../model/Erogatore';
-
+import { SelectedImpianto } from "../context/AppContext";
 
 export default function TopListItem({erogatore}: Readonly<{erogatore: Erogatore}>) {
 
+	const selectedImpianto = useContext(SelectedImpianto);
+	
     function gotoPoi(id:number) {
-        console.log("[TopList] goto impianto: " + id);
+		console.log("[TopList] goto impianto: " + id);
+
+		if(id) selectedImpianto?.onSelect('' + id);
     }
 
-    let tipoImp = 'Altro';
+    let tipoImp;
     if( erogatore.TipoImpianto == 0)
         tipoImp = 'Altro';
     else if( erogatore.TipoImpianto == 1)

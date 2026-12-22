@@ -13,8 +13,6 @@ export default function SearchBox() {
 
 	function search() {
 		let id = inputRef?.current?.value;
-		console.log("Tacci tua: " + id);
-
 		if(id) selectedImpianto?.onSelect(id);
 	}
 

@@ -4,12 +4,9 @@ import {
   CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 
 import { useRef, useContext, useEffect, useState } from 'react'
 import Draggable from 'react-draggable'
@@ -48,7 +45,7 @@ export default function InfoPanel() {
 			<Card className="w-full max-w-sm absolute top-1/2 left-1/2 pointer-events-auto border-1 border-gray-900 bg-gradient-to-b from-gray-700/70 to-gray-900/70 hover:bg-gray-800" ref={nodeRef}>
 				<CardHeader className={undefined}>
 					<CardTitle className={undefined}>{markerData?.Nome}
-						<div className='font-size-s'>{target?.currentId?.IdImpianto}</div>
+						<div className='font-size-s'>{target?.currentId}</div>
 					</CardTitle>
 					<CardDescription className={undefined}>
 						{markerData?.Indirizzo}
