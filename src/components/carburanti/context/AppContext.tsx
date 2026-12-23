@@ -10,7 +10,7 @@ import type ContextDataContainer from './ContextDataContainer';
 // 	onSelectImpianto: (target: ImpiantoMarker) => void;
 // }
 
-const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti';
+const impiantiEndpoint = 'http://localhost:8080/v1/anagrafica/impianti';
 const timespanEndpoint = 'http://localhost:8080/v1/anagrafica/timespan'
 
 export const SelectedImpianto = createContext<{
@@ -48,7 +48,7 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 			console.log("[AppContext] initialization...");
 
 			let impianti: Impianto[] = [];
-			impianti = await getDataList<Impianto>(markersEndpoint);
+			impianti = await getDataList<Impianto>(impiantiEndpoint);
 			// console.log("[AppContext] impianti: " + JSON.stringify(impianti));
 
 			let periodoValidita: PeriodoValidita;

@@ -41,7 +41,7 @@ export default function InfoPanel() {
 
 	useEffect(() => {
 		if (target) {
-			let k = contextData?.impianti?.find(x => target.currentId == x._id.toString())
+			let k = contextData?.impianti?.find(x => target.currentId == x._id.toString());
 			if (k) {
 				console.log("[InfoPanel] found k: " + JSON.stringify(k));
 				setMarkerData(k);

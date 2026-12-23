@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { TopErogatori } from '../model/TopErogatori';
-import { getDataList, postDataList } from '../service/Utils';
+import { postDataList } from '../service/Utils';
 import TopListItem from './TopListItem';
 
 const endpoint = 'http://localhost:8080/v1/aggregati/comunale/erogatori/top';
 
-export default function TopList() {
+export default function TopList({ fascia }: Readonly<{ fascia?: number; }>) {
 
-    const [topErogatori, setTopErogatori] = useState<TopErogatori[] | null>([]);
+	const [topErogatori, setTopErogatori] = useState<TopErogatori[] | null>([]);
 
-    useEffect(() => {
-        async function callLoad() {
-            console.log("[AppContext] initialization...");
+	useEffect(() => {
+		async function callLoad() {
+			console.log("[AppContext] initialization...");
 
 			const data = {
 				"offset": 0,
@@ -84,25 +84,25 @@ export default function TopList() {
 				}
 			};
 
-            let terog: TopErogatori[] = [];
-            terog = await postDataList<TopErogatori>(endpoint, data);
-            setTopErogatori(terog);
-            console.log("[TopList] topErogatori: " + JSON.stringify(terog));
-        }
+			let terog: TopErogatori[] = [];
+			terog = await postDataList<TopErogatori>(endpoint, data);
+			setTopErogatori(terog);
+			console.log("[TopList] topErogatori: " + JSON.stringify(terog));
+		}
 
-        callLoad().catch(e => console.log("Catch error: " + e));
-    }, []);
+		callLoad().catch(e => console.log("Catch error: " + e));
+	}, []);
 
-    return (
-        <div className="h-[60vh] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-black">
+	return (
+		<div className="h-[60vh] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-gray-900 bg-gradient-to-b from-gray-700/90 to-gray-900/90">
 			{topErogatori?.map((t) => (
 				<div key={t._id} className="px-2 m-0 w-full bg-gradient-to-b from-gray-700/90 to-gray-900/90">
-                <div className="py-2 text-xs font-bold font-sans text-gray-300">{t.MeseAnno} - {t.FasciaAllarme}</div>
-					{t.Erogatori?.map((e) => (
-                    	<TopListItem key={e._id} erogatore={e} />
-                	))}
-                </div>
-            ))}
-        </div>
+					{/* <div className="py-2 text-xs font-bold font-sans text-gray-300">{t.MeseAnno} - {t.FasciaAllarme}</div> */}
+					{t.FasciaAllarme == fascia && t.Erogatori?.map((e) => (
+						<TopListItem key={e._id} erogatore={e} fascia={fascia} />
+					))}
+				</div>
+			))}
+		</div>
     )
 }
