@@ -5,6 +5,7 @@ import UILayer from './components/carburanti/layers/UILayer'
 import PanelsLayer from './components/carburanti/layers/PanelsLayer'
 import { AppContext } from './components/carburanti/context/AppContext'
 import { useEffect } from 'react'
+import { Configuration } from './components/carburanti/service/Configuration'
 
 function App() {
 
@@ -13,11 +14,13 @@ function App() {
 	});
 
 	return (
-		<AppContext>
-			<MapGL />
-			<UILayer />
-			<PanelsLayer />
-		</AppContext>
+		<Configuration>
+			<AppContext>
+				<MapGL />
+				<UILayer />
+				<PanelsLayer />
+			</AppContext>
+		</Configuration>
 	)
 }
 
