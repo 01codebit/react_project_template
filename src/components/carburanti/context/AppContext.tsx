@@ -53,11 +53,18 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
 			let periodoValidita: PeriodoValidita;
 			periodoValidita = await getData<PeriodoValidita>(timespanEndpoint);
-			// console.log("[AppContext] periodo validità: start: " + periodoValidita.AnnoMeseStart + ", end: " + periodoValidita.AnnoMeseEnd);
+			console.log("[AppContext] periodo validità: start: " + periodoValidita.AnnoMeseStart + ", end: " + periodoValidita.AnnoMeseEnd);
+
+			let end = periodoValidita.AnnoMeseEnd.toString();
+			let year = Number.parseInt(end.slice(0, 4));
+			let month = Number.parseInt(end.slice(4, 6));
+			console.log("[AppContext] month: " + month + ", year: " + year);
 
 			setContextData({
 				impianti: impianti,
-				periodoValidita: periodoValidita
+				periodoValidita: periodoValidita,
+				currentMonth: month,
+				currentYear: year
 			})
 		}
 

@@ -83,22 +83,26 @@ export default function Totals() {
 
     return (
         <div className="place-self-start grid grid-cols-1 gap-4 border-1 border-gray-900 rounded-xs px-4 py-1 ml-4 mt-4 bg-gradient-to-b from-gray-700/90 to-gray-900/90">
-          	<div className="grid grid-rows-2 grid-cols-2 gap-1 content-center">
-				<span className="text-md font-bold font-sans text-black">IMPIANTI</span>
-            	<span className="m-1 text-left text-xs text-red-600 font-bold">{totals?.TotaliAlarmed}</span>
-            	<span className="text-left text-md text-black">{totals?.Totali}</span>
-				<div className="m-1 flex gap-2 content-center">
-            		<div className="w-2 h-2 border-red-600 
-                        border-r-2 border-b-2 transform 
-                        rotate-45">
-            		</div>
-            		<div className="text-left text-xs text-red-600">{totals?.AlarmedDown}</div>
-            		<div className="w-2 h-2 border-red-600 
-                        border-r-2 border-b-2 transform 
-                        rotate-225 border-green-600
-                        translate-y-1">
-            		</div>
-        			<div className="text-left text-xs text-red-600">{totals?.AlarmedUp}</div>
+			<div className="grid grid-rows-2 content-center">
+				<div className="grid grid-cols-2">
+					<div className="font-bold text-sm text-gray-500">IMPIANTI</div>
+					<div className="ml-1 text-center font-bold text-sm text-red-600">{totals?.TotaliAlarmed}</div>
+            	</div>
+				<div className="grid grid-cols-2">
+					<div className="text-left font-bold text-md text-gray-500">{totals?.Totali}</div>
+					<div className="ml-2 text-center flex gap-2 content-center">
+						<div className="w-2 h-2 border-red-600 
+							border-r-2 border-b-2 transform 
+							rotate-45">
+						</div>
+						<div className="text-left text-xs text-red-600">{totals?.AlarmedDown}</div>
+						<div className="w-2 h-2 border-red-600 
+							border-r-2 border-b-2 transform 
+							rotate-225 border-green-600
+							translate-y-1">
+						</div>
+						<div className="text-left text-xs text-red-600">{totals?.AlarmedUp}</div>
+					</div>
             	</div>
         	</div>
         </div>
