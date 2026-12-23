@@ -1,7 +1,8 @@
-import '@/style/map.css'
+import '@/style/map.css';
 
-import { useRef, useEffect, useState, useContext } from 'react'
-import mapboxgl from 'mapbox-gl'
+import { useRef, useEffect, useState, useContext } from 'react';
+import mapboxgl from 'mapbox-gl';
+import geojsonValidation from 'geojson-validation';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import axios from 'axios'
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
@@ -32,6 +33,15 @@ const circleColors = [
 
 const appStatus = 'prezzi';
 
+function isValidFeatureCollection(geojsonString: string) {
+	try {
+		const geojson = JSON.parse(geojsonString);
+		return geojsonValidation.isFeatureCollection(geojson);
+	} catch (error) {
+		console.log("Error parsing GeoJSON string: " + error);
+    	return false;
+	}
+}
 
 function MapGL() {
 	
@@ -60,7 +70,7 @@ function MapGL() {
 
 	let markersList: mapboxgl.Marker[] = [];
 
-	let myGeojsonData = {};
+	let markersGeojsonData = {};
 
 	useEffect(() => {
 
@@ -187,7 +197,7 @@ function MapGL() {
 					// let myGeojsonData: FeatureCollection<Geometry, GeoJsonProperties>[] = [];
 					// for (let j = 0; j < alarmedThreshold.length; j++) {
 
-					myGeojsonData = {
+					markersGeojsonData = {
 						type: 'FeatureCollection',
 						features: markers.map((marker): Feature<Geometry, GeoJsonProperties> => ({
 							type: "Feature",
@@ -207,6 +217,8 @@ function MapGL() {
 							}
 						}))
 					};
+
+					addLayers();
 				}
 				else
 					console.log("[Map] No markers data available.");
@@ -237,12 +249,14 @@ function MapGL() {
 
 		// Add source and layer whenever base style is loaded
 		mapRef.current?.on('style.load', () => {
+			console.log("[Map] on style.load");
 			addLayers();
 		});
 
 		// Add source and layer whenever map is loaded
 		mapRef.current?.on('load', () => {
-			addLayers();
+			console.log("[Map] on load");
+			// addLayers();
 		});
 
 		const nav = new mapboxgl.NavigationControl({
@@ -283,7 +297,7 @@ function MapGL() {
 		
 		// console.log("[Map] Adding source and layers to the map... " + JSON.stringify(myGeojsonData));
 	
-		if (myGeojsonData as FeatureCollection) {
+		if (isValidFeatureCollection(JSON.stringify(markersGeojsonData))) {
 
 			if (mapRef.current?.getSource('my-pointdata-source')) {
 				mapRef.current?.removeLayer('circle-layer');
@@ -294,7 +308,7 @@ function MapGL() {
 
 			mapRef.current?.addSource('my-pointdata-source', {
 				'type': 'geojson',
-				'data': myGeojsonData as FeatureCollection
+				'data': markersGeojsonData as FeatureCollection
 			});
 
 			if (appStatus === 'prezzi') {

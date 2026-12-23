@@ -61,9 +61,7 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 			})
 		}
 
-		callLoad()
-			.then((x) => console.log("Then: " + x))
-			.catch(e => console.log("Catch error: " + e));
+		callLoad().catch(e => console.log("Catch error: " + e));
 	}, []);
 
 	return (

@@ -90,9 +90,7 @@ export default function TopList() {
             console.log("[TopList] topErogatori: " + JSON.stringify(terog));
         }
 
-        callLoad()
-            .then((x) => console.log("Then: " + x))
-            .catch(e => console.log("Catch error: " + e));
+        callLoad().catch(e => console.log("Catch error: " + e));
     }, []);
 
     return (
