@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import type { TopErogatori } from '../model/TopErogatori';
 import { postDataList } from '../service/Utils';
 import TopListItem from './TopListItem';
+import { ContextData, SelectedFascia } from '../context/AppContext';
 
 const endpoint = 'http://localhost:8080/v1/aggregati/comunale/erogatori/top';
 
 export default function TopList({ fascia }: Readonly<{ fascia?: number; }>) {
 
 	const [topErogatori, setTopErogatori] = useState<TopErogatori[] | null>([]);
+
+	const contextData = useContext(ContextData);
+	const selectedFascia = useContext(SelectedFascia);
 
 	useEffect(() => {
 		async function callLoad() {

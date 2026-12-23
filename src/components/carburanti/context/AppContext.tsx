@@ -18,11 +18,17 @@ export const SelectedImpianto = createContext<{
 	onSelect: (target: string | null) => void;
 } | null>(null);
 
+export const SelectedFascia = createContext<{
+	currentValue: number;
+	onSelect: (value: number) => void;
+} | null>(null);
+
 export const ContextData = createContext<ContextDataContainer | null>(null);
 
 export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
 	const [currentSelectedImpianto, setCurrentSelectedImpianto] = useState<string | null>(null);
+	const [currentSelectedFascia, setCurrentSelectedFascia] = useState<number>(2);
 
 	const onSelectImpianto = useCallback((target: string | null) => {
 		setCurrentSelectedImpianto(target);
@@ -30,17 +36,28 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
 	const [contextData, setContextData] = useState<ContextDataContainer | null>(null);
 
-	const selectedImpiantoContext = useMemo(() => ({
+	const selectedImpiantoCache = useMemo(() => ({
 			currentId: currentSelectedImpianto,
 			onSelect: onSelectImpianto
 		}),
 		[currentSelectedImpianto, onSelectImpianto]
 	);
 
+	const onSelectFascia = useCallback((value: number) => {
+		setCurrentSelectedFascia(value);
+	}, []);
+
 	const contextDataCache = useMemo(() => (
 			contextData
 		),
 		[contextData]
+	);
+
+	const selectedFasciaCache = useMemo(() => ({
+			currentValue: currentSelectedFascia,
+			onSelect: onSelectFascia
+		}),
+		[currentSelectedFascia, onSelectFascia]
 	);
 
 	useEffect(() => {
@@ -73,9 +90,11 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 
 	return (
 		<ContextData value={contextDataCache}>
-			<SelectedImpianto value={selectedImpiantoContext}>
-				{children}
-			</SelectedImpianto>
+			<SelectedFascia value={selectedFasciaCache}>
+				<SelectedImpianto value={selectedImpiantoCache}>
+					{children}
+				</SelectedImpianto>
+			</SelectedFascia>
 		</ContextData>
 	)
 }

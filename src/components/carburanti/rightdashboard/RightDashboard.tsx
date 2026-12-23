@@ -1,22 +1,27 @@
 import { Button } from "@base-ui/react/button";
 import TopList from "./TopList";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { SelectedFascia } from "../context/AppContext";
 
 export default function RightDashboard() {
 
 	const [fascia, setFascia] = useState("Superiori");
 	const [fasciaNum, setFasciaNum] = useState(2);
 
+	const selectedFascia = useContext(SelectedFascia);
+	
 	function handleClickSuperiori() {
 		console.log("clicked on Superiori");
 		setFascia("Superiori");
 		setFasciaNum(2);
+		selectedFascia?.onSelect(2);
 	}
 
 	function handleClickInferiori() {
 		console.log("clicked on Inferiori");
 		setFascia("Inferiori");
 		setFasciaNum(1);
+		selectedFascia?.onSelect(1);
 	}
 
 

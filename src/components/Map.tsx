@@ -7,7 +7,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import axios from 'axios'
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from 'geojson';
 import type ImpiantoMarker from './carburanti/model/ImpiantoMarker';
-import { SelectedImpianto } from './carburanti/context/AppContext';
+import { ContextData, SelectedImpianto } from './carburanti/context/AppContext';
 import { Button } from './ui/button';
 
 //const markersEndpoint = 'http://localhost:8080/v1/anagrafica/impianti';
@@ -27,7 +27,7 @@ const textColors = [
 
 const circleColors = [
 	{normal: '#ffffff', alarmed: '#ff0000'},
-	{normal: '#666666', alarmed: '#ff0000'},
+	{normal: '#000000', alarmed: '#ff0000'},
 	{normal: '#666666', alarmed: '#ff0000'}
 ];
 
@@ -59,6 +59,8 @@ function MapGL() {
 
 	const selectedImpianto = useContext(SelectedImpianto);
 //	const [selectedImpiantoState, setSelectedImpiantoState] = useState(selectedImpianto);
+
+	const contextData = useContext(ContextData);
 
 	useEffect(() => {
 		if(selectedImpianto?.currentId)
@@ -94,8 +96,7 @@ function MapGL() {
         "fascia": {
             "operator": "in",
             "value": [
-                1,
-                2
+                1
             ]
         },
         "prezzo": {

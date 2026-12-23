@@ -32,7 +32,7 @@ export default function DateTime() {
 				<span className="text-right text-xs text-gray-500">{time.toLocaleDateString('it-IT')}</span>
 			</div>
 			<div className="grid grid-rows-2 gap-0">
-				<span className="text-xl font-bold font-sans text-left pt-[4px] text-blue-500">{ currentYear ? mesi[currentMonth] : "-"} { currentYear ? currentYear : "-"}</span>
+				<span className="text-xl font-bold font-sans text-left pt-[4px] text-blue-500">{ currentYear ? mesi[currentMonth-1] : "-"} { currentYear || "-"}</span>
 				<span className="text-left text-xs text-gray-600">mese selezionato</span>
 			</div>
 		</div>
