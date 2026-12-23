@@ -4,6 +4,7 @@ import { getData, getDataList } from '../rest_client/Utils';
 import type Impianto from '../model/Impianto';
 import type PeriodoValidita from '../model/PeriodoValidita';
 import type ContextDataContainer from './ContextDataContainer';
+import { postDataList } from '../service/Utils';
 
 // export interface SelectedImpiantoContext {
 // 	currentSelectedImpianto: ImpiantoMarker | null;
@@ -64,8 +65,14 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 		async function callLoad() {
 			console.log("[AppContext] initialization...");
 
+			const data = {
+				"limit": 0,
+				"offset": 0,
+				"query": {}
+			};
+
 			let impianti: Impianto[] = [];
-			impianti = await getDataList<Impianto>(impiantiEndpoint);
+			impianti = await postDataList<Impianto>(impiantiEndpoint, data);
 			// console.log("[AppContext] impianti: " + JSON.stringify(impianti));
 
 			let periodoValidita: PeriodoValidita;
@@ -77,6 +84,9 @@ export function AppContext({ children }: Readonly<{ children: ReactNode }>) {
 			let month = Number.parseInt(end.slice(4, 6));
 			console.log("[AppContext] month: " + month + ", year: " + year);
 
+			console.log("[AppContext] setContextData: impianti: " + impianti.length + ", periodo validità: start: "
+				+ periodoValidita.AnnoMeseStart + ", end: " + periodoValidita.AnnoMeseEnd
+				+ ", currentMonth: " + month + ", currentYear: " + year);
 			setContextData({
 				impianti: impianti,
 				periodoValidita: periodoValidita,

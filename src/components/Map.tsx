@@ -270,7 +270,7 @@ function MapGL() {
 		return () => {
 			mapRef.current?.remove()
 		}
-	}, []);
+	}, [contextData]);
 
 
 	function addAlarmedHighlight() {

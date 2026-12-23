@@ -14,8 +14,11 @@ export default function TopList({ fascia }: Readonly<{ fascia?: number; }>) {
 	const selectedFascia = useContext(SelectedFascia);
 
 	useEffect(() => {
+
 		async function callLoad() {
 			console.log("[AppContext] initialization...");
+
+			if (contextData == null) return;
 
 			const data = {
 				"offset": 0,
@@ -24,13 +27,13 @@ export default function TopList({ fascia }: Readonly<{ fascia?: number; }>) {
 					"meseVendita": {
 						"operator": "in",
 						"value": [
-							3
+							contextData.currentMonth
 						]
 					},
 					"annoVendita": {
 						"operator": "in",
 						"value": [
-							2026
+							contextData.currentYear
 						]
 					},
 					"isSelf": {
@@ -91,11 +94,11 @@ export default function TopList({ fascia }: Readonly<{ fascia?: number; }>) {
 			let terog: TopErogatori[] = [];
 			terog = await postDataList<TopErogatori>(endpoint, data);
 			setTopErogatori(terog);
-			console.log("[TopList] topErogatori: " + JSON.stringify(terog));
+			// console.log("[TopList] topErogatori: " + JSON.stringify(terog));
 		}
 
 		callLoad().catch(e => console.log("Catch error: " + e));
-	}, []);
+	}, [contextData]);
 
 	return (
 		<div className="h-[60vh] overflow-y-auto w-[90%] pointer-events-auto cursor-pointer scroll-smooth border-1 border-gray-900 bg-gradient-to-b from-gray-700/90 to-gray-900/90">
