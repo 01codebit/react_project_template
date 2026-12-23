@@ -24,18 +24,20 @@ export default function TopListItem({ erogatore, fascia }: Readonly<{ erogatore:
 
 
     return (
-        <div onClick={() => gotoPoi(erogatore.IdImpianto)}>
-            <div className="w-full text-xs font-bold font-sans text-gray-500 px-3 py-2 my-2 bg-gradient-to-b from-gray-700/90 to-gray-900/90 border-1 border-black">
-                <div>{erogatore.IdErogatore} - {erogatore.Bandiera}</div>
-                <div>{erogatore.Comune} ({erogatore.SiglaProvincia})</div>
-				<div className="flex flex-row gap-1">
-					<div>{erogatore.IdImpianto}</div>
-					<div>{erogatore.IsSelf ? 'Self' : 'Servito'}</div>
-					<div>{erogatore.TipoCarburante == 0 ? 'Benzina' : 'Gasolio'}</div>
-				</div>
-					<div className="text-red-500">{ fascia==2 ? '+' + Math.floor(erogatore.PercMax) : Math.floor(erogatore.PercMin)}%</div>
-				{/* <div>{tipoImp}</div> */}
-            </div>
-        </div>
+        <button
+            type="button"
+            onClick={() => gotoPoi(erogatore.IdImpianto)}
+            className="w-full text-left text-xs font-bold font-sans text-gray-500 px-3 py-2 my-2 bg-gradient-to-b from-gray-700/90 to-gray-900/90 border-1 border-black"
+        >
+            <span className="block">{erogatore.IdErogatore} - {erogatore.Bandiera}</span>
+            <span className="block">{erogatore.Comune} ({erogatore.SiglaProvincia})</span>
+			<span className="flex flex-row gap-1">
+				<span>{erogatore.IdImpianto}</span>
+				<span>{erogatore.IsSelf ? 'Self' : 'Servito'}</span>
+				<span>{erogatore.TipoCarburante == 0 ? 'Benzina' : 'Gasolio'}</span>
+			</span>
+			<span className="block text-red-500">{ fascia==2 ? '+' + Math.floor(erogatore.PercMax) : Math.floor(erogatore.PercMin)}%</span>
+			{/* <span>{tipoImp}</span> */}
+        </button>
     )
 }
